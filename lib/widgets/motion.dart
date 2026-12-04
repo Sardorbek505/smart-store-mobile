@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+
 /// Правила движения в приложении: быстро, с торможением в конце,
 /// и только в ответ на действие продавца.
 const motionTime = Duration(milliseconds: 200);
@@ -166,7 +168,11 @@ class _RollingNumberState extends State<RollingNumber> {
             },
           );
         },
-        child: Text(char, key: ValueKey(char), style: widget.style),
+        child: Text(
+          char,
+          key: ValueKey(char),
+          style: char == '₸' ? currencyStyle(widget.style) : widget.style,
+        ),
       ),
     );
   }

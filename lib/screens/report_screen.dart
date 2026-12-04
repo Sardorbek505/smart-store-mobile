@@ -53,7 +53,7 @@ class ReportScreen extends StatelessWidget {
               child: IconButton(
                 tooltip: S.about,
                 onPressed: () => showAboutSheet(context, store),
-                icon: const Icon(AppIcons.info, color: C.muted),
+                icon: const Icon(AppIcons.info, color: Colors.white),
               ),
             ),
           ],
@@ -118,7 +118,7 @@ class ReportScreen extends StatelessWidget {
   );
 
   Widget _row(String label, String value, {Color color = C.ink}) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
       children: [
         Expanded(child: Text(label, style: hintStyle)),
@@ -129,7 +129,7 @@ class ReportScreen extends StatelessWidget {
   );
 
   Widget _topRow(TopProduct t) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
       children: [
         Expanded(
@@ -169,7 +169,8 @@ class _RevenueCardState extends State<_RevenueCard> {
   Widget build(BuildContext context) {
     if (widget.visible) _seen = _share;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      color: C.blue,
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       child: Column(
         children: [
           SizedBox(
@@ -191,7 +192,7 @@ class _RevenueCardState extends State<_RevenueCard> {
           Text(
             S.ofPlan((_share * 100).round(), money(dayPlan)),
             textAlign: TextAlign.center,
-            style: hintStyle,
+            style: hintStyle.copyWith(color: C.onBlueMuted),
           ),
         ],
       ),
@@ -205,15 +206,19 @@ class _RevenueCardState extends State<_RevenueCard> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BigAmount(money(widget.revenue), fontSize: midMoney),
-          const Text(S.revenue, style: hintStyle),
+          BigAmount(
+            money(widget.revenue),
+            fontSize: midMoney,
+            color: Colors.white,
+          ),
+          Text(S.revenue, style: hintStyle.copyWith(color: C.onBlueMuted)),
         ],
       ),
     ),
   );
 }
 
-/// Полукруг: серая дорожка и синяя часть, это доля выполнения плана.
+/// Полукруг: бледная дорожка и белая часть, это доля выполнения плана.
 class _ArcPainter extends CustomPainter {
   const _ArcPainter(this.share);
 
@@ -232,9 +237,15 @@ class _ArcPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = width;
-    canvas.drawArc(rect, math.pi, math.pi, false, stroke(C.line));
+    canvas.drawArc(rect, math.pi, math.pi, false, stroke(C.onBlueTrack));
     if (share > 0) {
-      canvas.drawArc(rect, math.pi, math.pi * share, false, stroke(C.blue));
+      canvas.drawArc(
+        rect,
+        math.pi,
+        math.pi * share,
+        false,
+        stroke(Colors.white),
+      );
     }
   }
 

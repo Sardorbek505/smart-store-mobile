@@ -65,7 +65,7 @@ class _QtyDialogState extends State<_QtyDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(widget.product.name, style: hintStyle),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           NumberField(_qty, S.qtyLabel, maxLength: 6, autofocus: true),
           const SizedBox(height: 8),
           ErrorText(_error),

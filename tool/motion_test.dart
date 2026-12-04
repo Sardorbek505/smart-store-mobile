@@ -100,7 +100,13 @@ void main() {
     await record(12);
     await tap(find.byTooltip(S.addOne));
     await record(10);
-    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.sale.codePoint).last);
+    await tap(
+      find
+          .byWidgetPredicate(
+            (w) => w is Icon && w.icon?.codePoint == AppIcons.sale.codePoint,
+          )
+          .last,
+    );
     await record(10);
     await tap(find.text(S.onDebt));
     await record(8);
@@ -120,7 +126,13 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
     await record(46);
-    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.report.codePoint).last);
+    await tap(
+      find
+          .byWidgetPredicate(
+            (w) => w is Icon && w.icon?.codePoint == AppIcons.report.codePoint,
+          )
+          .last,
+    );
     await record(14);
 
     await tester.drag(
@@ -134,7 +146,14 @@ void main() {
     await tap(find.text(S.days7));
     await record(12);
 
-    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.products.codePoint).last);
+    await tap(
+      find
+          .byWidgetPredicate(
+            (w) =>
+                w is Icon && w.icon?.codePoint == AppIcons.products.codePoint,
+          )
+          .last,
+    );
     await record(8);
     final pull = await tester.startGesture(const Offset(200, 300));
     for (var i = 0; i < 12; i++) {
@@ -150,9 +169,13 @@ void main() {
     );
     Future<void> open(IconData icon) async {
       FocusManager.instance.primaryFocus?.unfocus();
-      await tap(find
-      .byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == icon.codePoint)
-      .last);
+      await tap(
+        find
+            .byWidgetPredicate(
+              (w) => w is Icon && w.icon?.codePoint == icon.codePoint,
+            )
+            .last,
+      );
       await tester.pumpAndSettle();
       messenger.removeCurrentSnackBar();
       await tester.pumpAndSettle();

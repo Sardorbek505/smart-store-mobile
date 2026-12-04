@@ -59,9 +59,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> tab(IconData icon) => tap(find
-      .byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == icon.codePoint)
-      .last);
+    Future<void> tab(IconData icon) => tap(
+      find
+          .byWidgetPredicate(
+            (w) => w is Icon && w.icon?.codePoint == icon.codePoint,
+          )
+          .last,
+    );
     Future<void> db() async {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -135,6 +139,19 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '4600000000000');
     await tester.pumpAndSettle();
     await shot('18-nothing');
+    await tap(find.text(S.resetSearch));
+    await tab(AppIcons.sale);
+    if (find.text(S.transfer).evaluate().isEmpty) {
+      await tab(AppIcons.products);
+      await tap(find.byTooltip(S.toCart).first);
+      await tester.pump(const Duration(seconds: 1));
+      await tab(AppIcons.sale);
+    }
+    await tap(find.text(S.transfer));
+    await shot('19-kaspi');
+    await tab(AppIcons.report);
+    await tap(find.text(S.receiptsToday));
+    await shot('20-receipts');
     debugDisableShadows = true;
   });
 }

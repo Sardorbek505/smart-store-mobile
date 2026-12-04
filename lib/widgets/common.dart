@@ -8,7 +8,15 @@ import '../icons.dart';
 
 /// Белая карточка без рамки и тени. Нажимаемая чуть поддаётся под пальцем.
 class AppCard extends StatefulWidget {
-  const AppCard({super.key, required this.child, this.onTap, this.padding});
+  const AppCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding,
+    this.color = C.card,
+  });
+
+  final Color color;
 
   final Widget child;
   final VoidCallback? onTap;
@@ -24,7 +32,7 @@ class _AppCardState extends State<AppCard> {
   @override
   Widget build(BuildContext context) {
     final card = Material(
-      color: C.card,
+      color: widget.color,
       borderRadius: BorderRadius.circular(radiusL),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -111,6 +119,17 @@ class BigAmount extends StatelessWidget {
   /// Само число: если задано, цифры при изменении крутятся.
   final int? rolling;
 
+  Widget _plain(TextStyle style) {
+    if (!text.endsWith('₸')) return Text(text, style: style);
+    return Text.rich(
+      TextSpan(
+        text: text.substring(0, text.length - 1),
+        children: [TextSpan(text: '₸', style: currencyStyle(style))],
+      ),
+      style: style,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final style = bigMoney.copyWith(fontSize: fontSize, color: color);
@@ -118,7 +137,7 @@ class BigAmount extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: rolling == null
-            ? Text(text, style: style)
+            ? _plain(style)
             : RollingNumber(text, value: rolling!, style: style),
       ),
     );

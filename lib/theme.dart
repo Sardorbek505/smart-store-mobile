@@ -13,6 +13,8 @@ class C {
   static const green = Color(0xFF15834F); // только оплата и успех
   static const amber = Color(0xFF8F5B00); // внимание
   static const red = Color(0xFFC0362C); // ошибка
+  static const onBlueMuted = Color(0xFFE3E7FA); // пояснения на синем
+  static const onBlueTrack = Color(0x40FFFFFF); // дорожка дуги на синем
 }
 
 const radiusS = 12.0;
@@ -46,7 +48,7 @@ ThemeData buildTheme() {
   );
   const buttonText = TextStyle(
     fontFamily: fontName,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.w600,
   );
   return ThemeData(
@@ -92,6 +94,12 @@ ThemeData buildTheme() {
   );
 }
 
+/// Знак тенге тише цифр: глаз сразу берёт число.
+TextStyle currencyStyle(TextStyle style) => style.copyWith(
+  fontWeight: FontWeight.w500,
+  color: style.color == Colors.white ? C.onBlueMuted : C.muted,
+);
+
 // Шкала шрифта Golos. Других размеров в приложении нет, кроме клавиш
 // цифровой клавиатуры и буквы в летящем кружке.
 const _digits = [FontFeature.tabularFigures()]; // цифры одной ширины
@@ -99,8 +107,8 @@ const _digits = [FontFeature.tabularFigures()]; // цифры одной шир�
 /// Главная сумма экрана.
 const bigMoney = TextStyle(
   fontSize: 44,
-  fontWeight: FontWeight.w700,
-  letterSpacing: -1,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -1.5,
   fontFeatures: _digits,
 );
 const midMoney = 32.0; // сумма внутри карточки
@@ -116,6 +124,7 @@ const titleStyle = TextStyle(
 const headStyle = TextStyle(
   fontSize: 18,
   fontWeight: FontWeight.w700,
+  letterSpacing: -0.2,
   fontFeatures: _digits,
 );
 const priceStyle = headStyle;
@@ -128,7 +137,7 @@ const itemStyle = TextStyle(
 );
 
 /// Пояснения.
-const hintStyle = TextStyle(fontSize: 13, color: C.muted, height: 1.35);
+const hintStyle = TextStyle(fontSize: 14, color: C.muted, height: 1.35);
 
 /// Подписи под значками и столбиками.
 const captionStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);

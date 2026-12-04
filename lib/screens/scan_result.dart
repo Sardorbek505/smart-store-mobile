@@ -71,7 +71,7 @@ class ScanResult extends StatelessWidget {
               child: const Text(S.undo),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: FilledButton(
               onPressed: full ? null : onMore,

@@ -87,7 +87,7 @@ class _NewProductFormState extends State<_NewProductForm> {
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: 10);
+    const gap = SizedBox(height: 8);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -205,7 +205,7 @@ class _EditProductFormState extends State<_EditProductForm> {
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: 10);
+    const gap = SizedBox(height: 8);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

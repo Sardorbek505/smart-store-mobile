@@ -36,17 +36,23 @@ class DebtsScreen extends StatelessWidget {
     final overdue = owing.fold(0, (sum, d) => sum + late(d) * d.balance);
     return ScreenBody(
       children: [
-        const Text(S.allDebts, style: hintStyle),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: BigAmount(money(total), rolling: total),
-        ),
-        if (overdue > 0)
-          Text(
-            S.overdueTotal(money(overdue)),
-            style: hintStyle.copyWith(color: C.amber),
+        AppCard(
+          color: C.blue,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(S.allDebts, style: hintStyle.copyWith(color: C.onBlueMuted)),
+              BigAmount(money(total), rolling: total, color: Colors.white),
+              if (overdue > 0)
+                Text(
+                  S.overdueTotal(money(overdue)),
+                  style: itemStyle.copyWith(color: Colors.white),
+                ),
+            ],
           ),
-        const SizedBox(height: 16),
+        ),
+        const SizedBox(height: 12),
         if (owing.isEmpty)
           const Center(child: Text(S.noDebts, style: hintStyle)),
         for (final debtor in owing)
@@ -158,7 +164,7 @@ class DebtsScreen extends StatelessWidget {
                       child: const Text(S.allSum),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton(
                       onPressed: valid ? pay : null,
@@ -207,7 +213,7 @@ class DebtsScreen extends StatelessWidget {
               label: const Text(S.call),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
             child: OutlinedButton.icon(
               onPressed: () => open(whatsappLink(d.phone, text)),

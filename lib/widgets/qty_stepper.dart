@@ -38,14 +38,7 @@ class QtyStepper extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: RollingNumber(
-                  '$qty',
-                  value: qty,
-                  style: itemStyle.copyWith(
-                    fontSize: 17,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+                child: RollingNumber('$qty', value: qty, style: headStyle),
               ),
             ),
           ),
