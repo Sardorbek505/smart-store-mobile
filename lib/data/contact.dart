@@ -14,3 +14,7 @@ Uri callLink(String phone) => Uri.parse('tel:+${phoneDigits(phone)}');
 Uri whatsappLink(String phone, String text) => Uri.parse(
   'https://wa.me/${phoneDigits(phone)}?text=${Uri.encodeComponent(text)}',
 );
+
+/// WhatsApp с готовым текстом: кому отправить, выбирает продавец.
+Uri shareLink(String text) =>
+    Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');

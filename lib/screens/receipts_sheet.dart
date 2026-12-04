@@ -1,8 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/contact.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../format.dart';
+import '../icons.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -23,6 +27,30 @@ class _Receipts extends StatefulWidget {
 
 class _ReceiptsState extends State<_Receipts> {
   String? _message; // ответ на отмену: всплывашку шторка бы закрыла
+
+  String _how(Receipt r) {
+    if (r.customer != null) return S.boughtOnDebt(r.customer!);
+    return r.transfer ? S.paidTransfer : S.paidCash;
+  }
+
+  Future<void> _send(Receipt r) async {
+    final text = S.receiptText(
+      '${shortDate(r.at)} ${shortTime(r.at)}',
+      r.items.split(', ').join('\n'),
+      money(r.total),
+      _how(r),
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        shareLink(text),
+        mode: LaunchMode.externalApplication,
+      );
+    } on PlatformException {
+      opened = false;
+    }
+    if (!opened && mounted) setState(() => _message = S.cannotOpen);
+  }
 
   Future<void> _cancel(Receipt receipt) async {
     final yes = await confirm(
@@ -63,7 +91,6 @@ class _ReceiptsState extends State<_Receipts> {
   }
 
   Widget _tile(Receipt r) {
-    final how = r.customer == null ? S.paidCash : S.boughtOnDebt(r.customer!);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -79,7 +106,12 @@ class _ReceiptsState extends State<_Receipts> {
           Text(r.items, maxLines: 2, overflow: TextOverflow.ellipsis),
           Row(
             children: [
-              Expanded(child: Text(how, style: hintStyle)),
+              Expanded(child: Text(_how(r), style: hintStyle)),
+              IconButton(
+                tooltip: S.sendReceipt,
+                onPressed: () => _send(r),
+                icon: const Icon(AppIcons.share, size: iconS, color: C.blue),
+              ),
               TextButton(
                 onPressed: () => _cancel(r),
                 child: const Text(S.undo),

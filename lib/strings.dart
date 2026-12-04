@@ -1,4 +1,7 @@
 /// Все надписи в одном месте: так проще добавить казахский язык.
+/// Совпадает с версией в pubspec.yaml: это проверяет тест.
+const appVersion = '1.8.0';
+
 class S {
   static const products = 'Товары';
   static const sale = 'Продажа';
@@ -32,6 +35,18 @@ class S {
   static const total = 'К оплате';
   static const cash = 'Наличные';
   static const onDebt = 'В долг';
+  static const transfer = 'Kaspi';
+  static const paidTransfer = 'Перевод Kaspi';
+  static const checkTransfer = 'Проверьте, что перевод пришёл';
+  static const average = 'Средний чек';
+  static const addMore = 'Добавить ещё';
+  static const sendReceipt = 'Отправить чек';
+  static String receiptText(
+    String when,
+    String items,
+    String sum,
+    String how,
+  ) => 'Smart Store, чек от $when\n$items\nИтого: $sum\n$how';
   static const removeOne = 'Убрать одну';
   static const addOne = 'Добавить одну';
   static const slideToPay = 'Проведите для оплаты';
@@ -63,7 +78,7 @@ class S {
   static const resetSearch = 'Сбросить поиск';
   static const addThisCode = 'Добавить товар с этим кодом';
   static const about = 'О приложении';
-  static const version = 'Smart Store, версия 1.7.1';
+  static const version = 'Smart Store, версия $appVersion';
   static const aboutText =
       'Учёт для небольшого магазина: товары, продажи, долги и отчёт.';
   static const privacyTitle = 'Ваши данные';

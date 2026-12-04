@@ -14,6 +14,8 @@ import 'qty_dialog.dart';
 import 'sale_sheets.dart';
 import '../icons.dart';
 
+enum PayMethod { cash, transfer, debt }
+
 /// Сверху прокручивается чек, снизу всегда видны сумма и оплата.
 class SaleScreen extends StatefulWidget {
   const SaleScreen({super.key, required this.store, required this.onScan});
@@ -26,9 +28,11 @@ class SaleScreen extends StatefulWidget {
 }
 
 class _SaleScreenState extends State<SaleScreen> {
-  bool _onDebt = false;
+  PayMethod _method = PayMethod.cash;
   Debtor? _customer;
   bool _swiped = false; // жест уже знают, подсказку убираем
+
+  bool get _onDebt => _method == PayMethod.debt;
 
   Future<void> _pay() async {
     var customer = _customer;
@@ -42,6 +46,7 @@ class _SaleScreenState extends State<SaleScreen> {
     try {
       saleId = await widget.store.checkout(
         debtorId: _onDebt ? customer!.id : null,
+        transfer: _method == PayMethod.transfer,
       );
     } on StateError catch (e) {
       if (mounted) toast(context, e.message);
@@ -67,7 +72,7 @@ class _SaleScreenState extends State<SaleScreen> {
     );
     setState(() {
       _customer = null;
-      _onDebt = false;
+      _method = PayMethod.cash;
     });
   }
 
@@ -117,6 +122,7 @@ class _SaleScreenState extends State<SaleScreen> {
                     style: hintStyle,
                   ),
                 ],
+                ..._addMore(),
               ],
             ),
           ),
@@ -124,6 +130,23 @@ class _SaleScreenState extends State<SaleScreen> {
         ],
       ),
     );
+  }
+
+  /// Ходовые товары, которых ещё нет в чеке: добрать в одно касание.
+  List<Widget> _addMore() {
+    final more = [
+      for (final p in widget.store.popular)
+        if (widget.store.qtyInCart(p.id) == 0) p,
+    ];
+    if (more.isEmpty) return const [];
+    return [
+      const _Heading(S.addMore),
+      for (final product in more)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _QuickAdd(store: widget.store, product: product),
+        ),
+    ];
   }
 
   Widget _payPanel() {
@@ -153,25 +176,15 @@ class _SaleScreenState extends State<SaleScreen> {
             ),
             const SizedBox(height: 8),
             _PaymentSwitch(
-              onDebt: _onDebt,
-              onChanged: (value) => setState(() => _onDebt = value),
+              method: _method,
+              onChanged: (value) => setState(() => _method = value),
             ),
             const SizedBox(height: 4),
-            if (_onDebt)
-              TextButton.icon(
-                onPressed: _chooseCustomer,
-                icon: const Icon(AppIcons.person),
-                label: Text(
-                  _customer?.name ?? S.chooseCustomer,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              )
-            else
-              TextButton.icon(
-                onPressed: () => showChangeSheet(context, total),
-                icon: const Icon(AppIcons.calculator),
-                label: const Text(S.countChange),
-              ),
+            // Высота одна и та же: панель не прыгает при смене способа.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(child: _methodExtra(total)),
+            ),
             const SizedBox(height: 4),
             SlideToPay(
               label: _onDebt ? S.slideToDebt : S.slideToPay,
@@ -182,6 +195,27 @@ class _SaleScreenState extends State<SaleScreen> {
       ),
     );
   }
+
+  Widget _methodExtra(int total) => switch (_method) {
+    PayMethod.cash => TextButton.icon(
+      onPressed: () => showChangeSheet(context, total),
+      icon: const Icon(AppIcons.calculator, size: iconS),
+      label: const Text(S.countChange),
+    ),
+    PayMethod.transfer => const Text(
+      S.checkTransfer,
+      textAlign: TextAlign.center,
+      style: hintStyle,
+    ),
+    PayMethod.debt => TextButton.icon(
+      onPressed: _chooseCustomer,
+      icon: const Icon(AppIcons.person, size: iconS),
+      label: Text(
+        _customer?.name ?? S.chooseCustomer,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  };
 
   /// Строку смахнули влево: товар убран, но это можно вернуть.
   void _remove(CartLine line) {
@@ -263,23 +297,41 @@ class _EmptyCart extends StatelessWidget {
           label: const Text(S.scanButton),
         ),
         if (store.popular.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
-            child: Text(S.popular, style: itemStyle),
-          ),
+          const _Heading(S.popular),
           for (final product in store.popular)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _popular(product),
+              child: _QuickAdd(store: store, product: product),
             ),
         ],
       ],
     );
   }
+}
 
-  Widget _popular(Product p) {
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+    child: Text(text, style: itemStyle),
+  );
+}
+
+/// Товар, который кладётся в чек одним касанием.
+class _QuickAdd extends StatelessWidget {
+  const _QuickAdd({required this.store, required this.product});
+
+  final Store store;
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
     return AppCard(
-      onTap: () => store.changeQty(p, 1),
+      onTap: () => store.changeQty(product, 1),
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       child: Row(
         children: [
@@ -287,9 +339,9 @@ class _EmptyCart extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.name, style: itemStyle),
+                Text(product.name, style: itemStyle),
                 const SizedBox(height: 4),
-                Text(money(p.price), style: hintStyle),
+                Text(money(product.price), style: hintStyle),
               ],
             ),
           ),
@@ -301,15 +353,18 @@ class _EmptyCart extends StatelessWidget {
   }
 }
 
-/// Переключатель «Наличные / В долг»: синяя таблетка переезжает.
+/// Переключатель способа оплаты: синяя таблетка переезжает.
 class _PaymentSwitch extends StatelessWidget {
-  const _PaymentSwitch({required this.onDebt, required this.onChanged});
+  const _PaymentSwitch({required this.method, required this.onChanged});
 
-  final bool onDebt;
-  final ValueChanged<bool> onChanged;
+  final PayMethod method;
+  final ValueChanged<PayMethod> onChanged;
+
+  static const _labels = [S.cash, S.transfer, S.onDebt];
 
   @override
   Widget build(BuildContext context) {
+    final count = PayMethod.values.length;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -322,11 +377,11 @@ class _PaymentSwitch extends StatelessWidget {
             child: AnimatedAlign(
               duration: motionOf(context),
               curve: motionCurve,
-              alignment: onDebt ? Alignment.centerRight : Alignment.centerLeft,
-              child: const FractionallySizedBox(
-                widthFactor: 0.5,
+              alignment: Alignment(-1 + 2 * method.index / (count - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / count,
                 heightFactor: 1,
-                child: DecoratedBox(
+                child: const DecoratedBox(
                   decoration: ShapeDecoration(
                     color: C.blue,
                     shape: StadiumBorder(),
@@ -337,8 +392,7 @@ class _PaymentSwitch extends StatelessWidget {
           ),
           Row(
             children: [
-              _option(context, S.cash, false),
-              _option(context, S.onDebt, true),
+              for (final value in PayMethod.values) _option(context, value),
             ],
           ),
         ],
@@ -346,8 +400,8 @@ class _PaymentSwitch extends StatelessWidget {
     );
   }
 
-  Widget _option(BuildContext context, String label, bool value) {
-    final selected = onDebt == value;
+  Widget _option(BuildContext context, PayMethod value) {
+    final selected = method == value;
     return Expanded(
       child: Semantics(
         button: true,
@@ -357,17 +411,25 @@ class _PaymentSwitch extends StatelessWidget {
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: () => onChanged(value),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              // Цвет надписи меняется вместе с переездом таблетки.
-              child: AnimatedDefaultTextStyle(
-                duration: motionOf(context),
-                curve: motionCurve,
-                style: itemStyle.copyWith(
-                  fontFamily: fontName,
-                  color: selected ? Colors.white : C.ink,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(
+                // Цвет надписи меняется вместе с переездом таблетки.
+                child: AnimatedDefaultTextStyle(
+                  duration: motionOf(context),
+                  curve: motionCurve,
+                  style: itemStyle.copyWith(
+                    fontFamily: fontName,
+                    color: selected ? Colors.white : C.ink,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(_labels[value.index]),
+                    ),
+                  ),
                 ),
-                child: Text(label, textAlign: TextAlign.center),
               ),
             ),
           ),

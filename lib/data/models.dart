@@ -81,6 +81,7 @@ class Receipt {
     required this.total,
     required this.items,
     this.customer,
+    this.transfer = false,
   });
 
   final int id;
@@ -88,6 +89,7 @@ class Receipt {
   final int total;
   final String items; // «Бур × 6, Болгарка × 1»
   final String? customer; // имя, если продано в долг
+  final bool transfer; // оплачено переводом Kaspi
 }
 
 /// Строка истории должника: покупка в долг или оплата.
@@ -133,6 +135,7 @@ class TopProduct {
 class DayReport {
   const DayReport({
     this.cash = 0,
+    this.transfer = 0,
     this.debt = 0,
     this.receipts = 0,
     this.debtPaid = 0,
@@ -140,10 +143,13 @@ class DayReport {
   });
 
   final int cash;
+  final int transfer;
   final int debt;
   final int receipts;
   final int debtPaid;
   final List<TopProduct> top;
 
-  int get revenue => cash + debt;
+  int get revenue => cash + transfer + debt;
+
+  int get average => receipts == 0 ? 0 : revenue ~/ receipts;
 }

@@ -63,8 +63,11 @@ class ReportScreen extends StatelessWidget {
           child: Column(
             children: [
               _row(S.cash, money(r.cash)),
+              _row(S.paidTransfer, money(r.transfer)),
               _row(S.onDebt, money(r.debt)),
               _row(S.debtPaid, money(r.debtPaid)),
+              const Divider(height: 8, color: C.line),
+              _row(S.average, money(r.average)),
             ],
           ),
         ),

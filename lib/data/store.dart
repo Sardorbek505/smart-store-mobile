@@ -214,8 +214,9 @@ class Store extends ChangeNotifier {
   }
 
   /// Продажа — одна транзакция: или сохранится всё, или ничего.
-  /// [debtorId] == null значит оплата наличными. Возвращает номер чека.
-  Future<int> checkout({int? debtorId}) async {
+  /// [debtorId] задан — продажа в долг, [transfer] — перевод Kaspi,
+  /// иначе наличные. Возвращает номер чека.
+  Future<int> checkout({int? debtorId, bool transfer = false}) async {
     final lines = cart;
     if (lines.isEmpty) throw StateError(S.emptyCart);
     final total = cartTotal;
@@ -224,6 +225,7 @@ class Store extends ChangeNotifier {
         'created_at': now.millisecondsSinceEpoch,
         'total': total,
         'is_debt': debtorId == null ? 0 : 1,
+        'is_transfer': transfer && debtorId == null ? 1 : 0,
         'customer_id': debtorId,
       });
       for (final line in lines) {
@@ -359,7 +361,7 @@ class Store extends ChangeNotifier {
   Future<List<Receipt>> _loadReceipts() async {
     final rows = await db.rawQuery(
       '''
-      SELECT s.id, s.created_at, s.total, c.name AS customer,
+      SELECT s.id, s.created_at, s.total, s.is_transfer, c.name AS customer,
         GROUP_CONCAT(p.name || ' × ' || i.qty, ', ') AS items
       FROM sales s
       JOIN sale_items i ON i.sale_id = s.id
@@ -377,6 +379,7 @@ class Store extends ChangeNotifier {
           total: row['total'] as int,
           items: row['items'] as String,
           customer: row['customer'] as String?,
+          transfer: row['is_transfer'] == 1,
         ),
     ];
   }
@@ -406,7 +409,8 @@ class Store extends ChangeNotifier {
   Future<DayReport> _loadReport() async {
     final today = _today;
     const salesSum =
-        'SELECT SUM(total) FROM sales WHERE created_at >= ? AND is_debt = ?';
+        'SELECT SUM(total) FROM sales '
+        'WHERE created_at >= ? AND is_debt = ? AND is_transfer = ?';
     final top = await db.rawQuery(
       '''
       SELECT p.name AS name, SUM(i.qty) AS qty, SUM(i.qty * i.price) AS total
@@ -418,8 +422,9 @@ class Store extends ChangeNotifier {
       [today],
     );
     return DayReport(
-      cash: await _sum(salesSum, [today, 0]),
-      debt: await _sum(salesSum, [today, 1]),
+      cash: await _sum(salesSum, [today, 0, 0]),
+      transfer: await _sum(salesSum, [today, 0, 1]),
+      debt: await _sum(salesSum, [today, 1, 0]),
       receipts: await _sum('SELECT COUNT(*) FROM sales WHERE created_at >= ?', [
         today,
       ]),

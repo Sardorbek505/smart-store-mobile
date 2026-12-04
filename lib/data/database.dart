@@ -17,6 +17,7 @@ const schema = [
     created_at INTEGER NOT NULL,
     total INTEGER NOT NULL,
     is_debt INTEGER NOT NULL,
+    is_transfer INTEGER NOT NULL DEFAULT 0,
     customer_id INTEGER REFERENCES customers(id))''',
   '''CREATE TABLE sale_items(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,12 +40,18 @@ Future<void> createSchema(Database db) async {
 
 /// Версия 2: товар не стирается, а помечается удалённым,
 /// чтобы старые чеки не потеряли названия.
-const schemaVersion = 2;
+/// Версия 3: у чека есть пометка «перевод Kaspi». Старые чеки — наличные.
+const schemaVersion = 3;
 
 Future<void> upgradeSchema(Database db, int from) async {
   if (from < 2) {
     await db.execute(
       'ALTER TABLE products ADD COLUMN archived INTEGER NOT NULL DEFAULT 0',
+    );
+  }
+  if (from < 3) {
+    await db.execute(
+      'ALTER TABLE sales ADD COLUMN is_transfer INTEGER NOT NULL DEFAULT 0',
     );
   }
 }
@@ -88,13 +95,20 @@ Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
     return at.isBefore(midnight) ? midnight : at;
   }
 
-  Future<void> sale(int daysAgo, int productId, int qty, [int? debtor]) async {
+  Future<void> sale(
+    int daysAgo,
+    int productId,
+    int qty, [
+    int? debtor,
+    bool transfer = false,
+  ]) async {
     final price = products[productId - 1].$3;
     final at = when(daysAgo);
     final saleId = await db.insert('sales', {
       'created_at': at.millisecondsSinceEpoch,
       'total': price * qty,
       'is_debt': debtor == null ? 0 : 1,
+      'is_transfer': transfer ? 1 : 0,
       'customer_id': debtor,
     });
     await db.insert('sale_items', {
@@ -125,7 +139,7 @@ Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
   await sale(1, 9, 3);
   await sale(0, 3, 1);
   await sale(0, 6, 20);
-  await sale(0, 5, 3);
+  await sale(0, 5, 3, null, true);
   await sale(0, 7, 6, ruslan);
   await db.insert('debt_payments', {
     'customer_id': arman,

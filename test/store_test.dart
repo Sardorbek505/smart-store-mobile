@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/data/search.dart';
 import 'package:smart_store_mobile/data/contact.dart';
 import 'package:smart_store_mobile/data/quick_cash.dart';
@@ -29,6 +32,66 @@ void main() {
     expect(money(123456700), '1 234 567 ₸');
     expect(money(1050), '10,50 ₸');
     expect(money(0), '0 ₸');
+  });
+
+  test('перевод Kaspi считается отдельно от наличных', () async {
+    final store = await demoStore();
+    final cash = store.report.cash;
+    final transfer = store.report.transfer;
+    final product = store.products.firstWhere((p) => p.stock > 0);
+
+    store.changeQty(product, 1);
+    final id = await store.checkout(transfer: true);
+
+    expect(store.report.cash, cash);
+    expect(store.report.transfer, transfer + product.price);
+    expect(store.receipts.firstWhere((r) => r.id == id).transfer, isTrue);
+    expect(store.report.average, store.report.revenue ~/ store.report.receipts);
+  });
+
+  test('база версии 2 с чеками обновляется без потерь', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    addTearDown(db.close);
+    for (final sql in schema) {
+      await db.execute(
+        sql.replaceAll('is_transfer INTEGER NOT NULL DEFAULT 0,', ''),
+      );
+    }
+    await db.insert('products', {
+      'name': 'Бур',
+      'barcode': '1',
+      'price': 95000,
+      'stock': 5,
+    });
+    await db.insert('sales', {
+      'created_at': now.millisecondsSinceEpoch,
+      'total': 95000,
+      'is_debt': 0,
+    });
+    await db.insert('sale_items', {
+      'sale_id': 1,
+      'product_id': 1,
+      'qty': 1,
+      'price': 95000,
+    });
+
+    await upgradeSchema(db, 2);
+    final store = Store(db, clock: () => now);
+    await store.reload();
+
+    expect(store.report.cash, 95000);
+    expect(store.report.transfer, 0);
+    store.changeQty(store.products.single, 1);
+    await store.checkout(transfer: true);
+    expect(store.report.transfer, 95000);
+  });
+
+  test('версия в приложении та же, что в pubspec', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('version: $appVersion+'));
   });
 
   test('продажа уменьшает остаток и попадает в отчёт', () async {
@@ -195,6 +258,7 @@ void main() {
       'CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT, '
       'barcode TEXT UNIQUE, price INTEGER, stock INTEGER)',
     );
+    await db.execute('CREATE TABLE sales(id INTEGER PRIMARY KEY)');
     await db.insert('products', {
       'name': 'Старый',
       'barcode': '1',
