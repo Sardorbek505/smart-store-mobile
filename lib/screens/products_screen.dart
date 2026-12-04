@@ -11,9 +11,12 @@ import 'product_form.dart';
 import 'qty_dialog.dart';
 
 class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({super.key, required this.store});
+  const ProductsScreen({super.key, required this.store, required this.onAdded});
 
   final Store store;
+
+  /// Товар впервые положили в корзину этой кнопкой.
+  final void Function(BuildContext button, String name) onAdded;
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -45,8 +48,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
     ];
   }
 
-  void _change(Product product, int delta) {
-    if (!widget.store.changeQty(product, delta)) toast(context, S.noStock);
+  void _change(BuildContext button, Product product, int delta) {
+    final first = widget.store.qtyInCart(product.id) == 0 && delta > 0;
+    if (!widget.store.changeQty(product, delta)) {
+      toast(context, S.noStock);
+    } else if (first) {
+      widget.onAdded(button, product.name);
+    }
   }
 
   @override
@@ -143,11 +151,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          CartControl(
-            qty: widget.store.qtyInCart(p.id),
-            enabled: p.stock > 0,
-            onChange: (delta) => _change(p, delta),
-            onType: () => showQtyDialog(context, widget.store, p),
+          Builder(
+            builder: (button) => CartControl(
+              qty: widget.store.qtyInCart(p.id),
+              enabled: p.stock > 0,
+              onChange: (delta) => _change(button, p, delta),
+              onType: () => showQtyDialog(context, widget.store, p),
+            ),
           ),
         ],
       ),

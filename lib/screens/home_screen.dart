@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/barcode_icon.dart';
+import '../widgets/fly_to_cart.dart';
 import '../widgets/motion.dart';
 import '../widgets/tab_motion.dart';
 import 'debts_screen.dart';
@@ -28,6 +31,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   int _direction = 1; // с какой стороны пришла вкладка
+  final _cartIcon = GlobalKey();
+  int _flying = 0; // товары в полёте: значок посчитает их после посадки
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -50,6 +55,24 @@ class _HomeScreenState extends State<HomeScreen> {
       _direction = tab > _tab ? 1 : -1;
       _tab = tab;
     });
+  }
+
+  void _flyToCart(BuildContext button, String name) {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final from = button.findRenderObject();
+    final to = _cartIcon.currentContext?.findRenderObject();
+    // Открыта клавиатура: панели внизу нет, лететь некуда.
+    if (from is! RenderBox || to is! RenderBox) return;
+    setState(() => _flying++);
+    flyToCart(
+      context,
+      from: from.localToGlobal(from.size.center(Offset.zero)),
+      to: to.localToGlobal(to.size.center(Offset.zero)),
+      name: name,
+      onLanded: () {
+        if (mounted) setState(() => _flying--);
+      },
+    );
   }
 
   Future<void> _scan() async {
@@ -78,13 +101,15 @@ class _HomeScreenState extends State<HomeScreen> {
           body: IndexedStack(
             index: _tab,
             children: [
-              _page(0, ProductsScreen(store: store)),
+              _page(0, ProductsScreen(store: store, onAdded: _flyToCart)),
               _page(1, SaleScreen(store: store, onScan: _scan)),
               _page(2, DebtsScreen(store: store)),
               _page(3, ReportScreen(store: store, visible: _tab == 3)),
             ],
           ),
-          bottomNavigationBar: keyboardOpen ? null : _navBar(store.cartCount),
+          bottomNavigationBar: keyboardOpen
+              ? null
+              : _navBar(math.max(0, store.cartCount - _flying)),
         ),
       ),
     );
@@ -183,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Bump(
+              key: index == _saleTab ? _cartIcon : null,
               value: badge,
               child: Badge(
                 isLabelVisible: badge > 0,

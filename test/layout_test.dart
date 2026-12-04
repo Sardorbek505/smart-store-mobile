@@ -241,6 +241,33 @@ void main() {
     }
   });
 
+  testWidgets('товар летит в корзину, значок считает после посадки', (
+    tester,
+  ) async {
+    final store = await open(tester, 1);
+    final badge = find.descendant(
+      of: find.byType(Badge),
+      matching: find.text('1'),
+    );
+
+    await tester.tap(find.byTooltip(S.toCart).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(store.cartCount, 1);
+    expect(find.byKey(const Key('flight')), findsOneWidget);
+    expect(badge, findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('flight')), findsNothing);
+    expect(badge, findsOneWidget);
+
+    // «+» на уже добавленном товаре не запускает полёт.
+    await tester.tap(find.byTooltip(S.addOne));
+    await tester.pump();
+    expect(find.byKey(const Key('flight')), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));
