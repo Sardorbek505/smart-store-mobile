@@ -31,6 +31,7 @@ class _SalesChartState extends State<SalesChart>
   late final _morph = AnimationController(vsync: this, duration: _morphTime);
   bool _month = false;
   int? _picked; // null — сегодня
+  bool _scrubbing = false; // палец ведёт по графику
 
   int get _older => math.max(0, widget.days.length - _week);
   int get _index => _picked ?? widget.days.length - 1;
@@ -139,8 +140,13 @@ class _SalesChartState extends State<SalesChart>
           key: const Key('chart'),
           behavior: HitTestBehavior.opaque,
           onTapUp: _month ? (d) => _scrub(d.localPosition.dx, width) : null,
-          onHorizontalDragStart: (d) => _scrub(d.localPosition.dx, width),
+          onHorizontalDragStart: (d) {
+            setState(() => _scrubbing = true);
+            _scrub(d.localPosition.dx, width);
+          },
           onHorizontalDragUpdate: (d) => _scrub(d.localPosition.dx, width),
+          onHorizontalDragEnd: (_) => setState(() => _scrubbing = false),
+          onHorizontalDragCancel: () => setState(() => _scrubbing = false),
           child: SizedBox(
             height: _barHeight + 6 + labels,
             child: AnimatedBuilder(
@@ -198,7 +204,10 @@ class _SalesChartState extends State<SalesChart>
           child: Align(
             alignment: Alignment.bottomCenter,
             child: AnimatedContainer(
-              duration: _morph.isAnimating ? Duration.zero : motionOf(context),
+              // Под пальцем подсветка не должна отставать от даты.
+              duration: _morph.isAnimating || _scrubbing
+                  ? Duration.zero
+                  : motionOf(context),
               curve: motionCurve,
               width: math.min(22, slot * 0.7),
               height: math.max(4, _barHeight * share),
