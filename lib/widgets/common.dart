@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../strings.dart';
 import '../theme.dart';
 
-/// Белая карточка без рамки.
+/// Белая карточка без рамки и тени.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.onTap, this.padding});
 
@@ -27,6 +29,33 @@ class AppCard extends StatelessWidget {
   }
 }
 
+/// Крупный заголовок экрана и, если нужно, кнопка справа.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.title, {super.key, this.action, this.onLongPress});
+
+  final String title;
+  final Widget? action;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onLongPress: onLongPress,
+              child: Text(title, style: titleStyle),
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
 /// Заголовок экрана и прокручиваемый список под ним.
 class ScreenBody extends StatelessWidget {
   const ScreenBody({
@@ -34,10 +63,12 @@ class ScreenBody extends StatelessWidget {
     required this.title,
     required this.children,
     this.action,
+    this.onTitleLongPress,
   });
 
   final String title;
   final Widget? action;
+  final VoidCallback? onTitleLongPress;
   final List<Widget> children;
 
   @override
@@ -47,19 +78,78 @@ class ScreenBody extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 130),
         children: [
-          SizedBox(
-            height: 48,
-            child: Row(
-              children: [
-                Expanded(child: Text(title, style: titleStyle)),
-                ?action,
-              ],
-            ),
-          ),
+          ScreenTitle(title, action: action, onLongPress: onTitleLongPress),
           const SizedBox(height: 12),
           ...children,
         ],
       ),
+    );
+  }
+}
+
+/// Крупная сумма, которая уменьшается, а не вылезает за край.
+class BigAmount extends StatelessWidget {
+  const BigAmount(
+    this.text, {
+    super.key,
+    this.fontSize = 44,
+    this.color = C.ink,
+  });
+
+  final String text;
+  final double fontSize;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        style: bigMoney.copyWith(fontSize: fontSize, color: color),
+      ),
+    );
+  }
+}
+
+/// Поле только для целых чисел: буквы и минус ввести нельзя.
+class NumberField extends StatelessWidget {
+  const NumberField(
+    this.controller,
+    this.label, {
+    super.key,
+    this.maxLength = 8,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final int maxLength;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(maxLength),
+      ],
+      decoration: InputDecoration(labelText: label),
+    );
+  }
+}
+
+class ErrorText extends StatelessWidget {
+  const ErrorText(this.text, {super.key});
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(text!, style: const TextStyle(color: C.red)),
     );
   }
 }
@@ -72,32 +162,36 @@ Future<T?> showAppSheet<T>(BuildContext context, String title, Widget child) {
     useSafeArea: true,
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            child,
-          ],
+                  IconButton(
+                    tooltip: S.cancel,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              child,
+            ],
+          ),
         ),
       ),
     ),
@@ -108,10 +202,6 @@ void toast(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(
-        content: Text(text),
-        duration: const Duration(seconds: 2),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-      ),
+      SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
     );
 }

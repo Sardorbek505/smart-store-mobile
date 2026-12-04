@@ -37,7 +37,7 @@ Future<void> createSchema(Database db) async {
 }
 
 /// Демо-данные, чтобы приложение не открывалось пустым.
-Future<void> seedDemo(Database db, DateTime now) async {
+Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
   const products = [
     ('Дрель-шуруповёрт Makita DF333D', '4006381333931', 4290000, 7),
     ('Перфоратор Bosch GBH 2-26', '3165140344784', 7850000, 3),

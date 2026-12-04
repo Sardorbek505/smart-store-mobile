@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/models.dart';
 import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
@@ -15,49 +16,42 @@ class ReportScreen extends StatelessWidget {
 
   final Store store;
 
+  /// Спрятано под долгим нажатием на заголовок: нужно перед защитой.
+  Future<void> _reset(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text(S.resetTitle),
+        content: const Text(S.resetText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text(S.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text(S.reset),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    await store.resetDemo();
+    if (context.mounted) toast(context, S.resetDone);
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = store.report;
-    final share = r.revenue / dayPlan;
     final low = [
       for (final p in store.products)
-        if (p.stock <= 3) p,
+        if (p.stock <= lowStockLimit) p,
     ];
     return ScreenBody(
       title: S.report,
+      onTitleLongPress: () => _reset(context),
       children: [
-        AppCard(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 150,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _ArcPainter(share.clamp(0.0, 1.0)),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          money(r.revenue),
-                          style: bigMoney.copyWith(fontSize: 30),
-                        ),
-                        const Text(S.revenue, style: hintStyle),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '${(share * 100).round()}% ${S.plan} ${money(dayPlan)}',
-                style: hintStyle,
-              ),
-            ],
-          ),
-        ),
+        _RevenueCard(revenue: r.revenue),
         const SizedBox(height: 8),
         AppCard(
           child: Column(
@@ -72,10 +66,10 @@ class ReportScreen extends StatelessWidget {
         _heading(S.topToday),
         AppCard(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (r.top.isEmpty) const Text(S.noSales, style: hintStyle),
-              for (final t in r.top)
-                _row('${t.name} × ${t.qty}', money(t.total)),
+              for (final t in r.top) _topRow(t),
             ],
           ),
         ),
@@ -85,7 +79,7 @@ class ReportScreen extends StatelessWidget {
             child: Column(
               children: [
                 for (final p in low)
-                  _row(p.name, '${p.stock} шт', color: C.amber),
+                  _row(p.name, S.pieces(p.stock), color: C.amber),
               ],
             ),
           ),
@@ -109,9 +103,72 @@ class ReportScreen extends StatelessWidget {
       ],
     ),
   );
+
+  Widget _topRow(TopProduct t) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(S.pieces(t.qty), style: hintStyle),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text(money(t.total), style: itemStyle),
+      ],
+    ),
+  );
 }
 
-/// Полукруг: серая дорожка и синяя часть — доля выполнения плана.
+class _RevenueCard extends StatelessWidget {
+  const _RevenueCard({required this.revenue});
+
+  final int revenue;
+
+  @override
+  Widget build(BuildContext context) {
+    final share = revenue / dayPlan;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 150,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _ArcPainter(share.clamp(0.0, 1.0)),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: 210,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BigAmount(money(revenue), fontSize: 30),
+                      const Text(S.revenue, style: hintStyle),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            S.ofPlan((share * 100).round(), money(dayPlan)),
+            textAlign: TextAlign.center,
+            style: hintStyle,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Полукруг: серая дорожка и синяя часть, это доля выполнения плана.
 class _ArcPainter extends CustomPainter {
   const _ArcPainter(this.share);
 

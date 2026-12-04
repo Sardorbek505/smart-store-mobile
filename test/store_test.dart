@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_store_mobile/data/database.dart';
+import 'package:smart_store_mobile/data/scan_gate.dart';
 import 'package:smart_store_mobile/data/store.dart';
 import 'package:smart_store_mobile/format.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -56,5 +57,38 @@ void main() {
     final after = store.debtors.firstWhere((d) => d.id == late.id);
     expect(after.balance, late.balance - 100000);
     expect(() => store.payDebt(after, after.balance + 1), throwsArgumentError);
+  });
+
+  test('приход увеличивает остаток и меняет цену', () async {
+    final store = await demoStore();
+    final product = store.products.first;
+
+    await store.updateProduct(product.id, price: 100000, received: 5);
+
+    final after = store.products.firstWhere((p) => p.id == product.id);
+    expect(after.stock, product.stock + 5);
+    expect(after.price, 100000);
+  });
+
+  test('сброс возвращает демо-данные', () async {
+    final store = await demoStore();
+    final revenue = store.report.revenue;
+    store.changeQty(store.products.firstWhere((p) => p.stock > 0), 1);
+    await store.checkout();
+
+    await store.resetDemo();
+
+    expect(store.report.revenue, revenue);
+    expect(store.products, hasLength(10));
+    expect(store.cart, isEmpty);
+  });
+
+  test('камера не добавляет один код дважды подряд', () {
+    final gate = ScanGate();
+    expect(gate.accept('1', now), isTrue);
+    expect(gate.accept('1', now.add(const Duration(seconds: 1))), isFalse);
+    expect(gate.accept('1', now.add(const Duration(seconds: 2))), isFalse);
+    expect(gate.accept('2', now.add(const Duration(seconds: 2))), isTrue);
+    expect(gate.accept('2', now.add(const Duration(seconds: 9))), isTrue);
   });
 }

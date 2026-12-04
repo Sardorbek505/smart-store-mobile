@@ -1,3 +1,6 @@
+/// Остаток, при котором товар пора докупать.
+const lowStockLimit = 3;
+
 class Product {
   const Product({
     required this.id,

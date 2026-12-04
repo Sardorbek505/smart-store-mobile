@@ -24,7 +24,7 @@ class DebtsScreen extends StatelessWidget {
       title: S.debts,
       children: [
         const Center(child: Text(S.allDebts, style: hintStyle)),
-        Center(child: Text(money(total), style: bigMoney)),
+        BigAmount(money(total)),
         const SizedBox(height: 16),
         if (owing.isEmpty)
           const Center(child: Text(S.noDebts, style: hintStyle)),
@@ -43,12 +43,6 @@ class DebtsScreen extends StatelessWidget {
       onTap: () => _openPayment(context, d),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: late ? C.amberSoft : C.blueSoft,
-            foregroundColor: late ? C.amber : C.blue,
-            child: Text(d.name.characters.first),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,18 +51,16 @@ class DebtsScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   late
-                      ? '${S.overdue}: ${d.daysOld(store.now)} дн.'
-                      : 'с ${shortDate(d.since!)}',
+                      ? S.overdue(d.daysOld(store.now))
+                      : S.debtSince(shortDate(d.since!)),
                   style: hintStyle.copyWith(color: late ? C.amber : C.muted),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            money(d.balance),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
+          Text(money(d.balance), style: priceStyle.copyWith(fontSize: 16)),
+          const Icon(Icons.chevron_right, color: C.muted),
         ],
       ),
     );
@@ -87,22 +79,23 @@ class DebtsScreen extends StatelessWidget {
             setState(() => saving = true);
             await store.payDebt(d, amount * 100);
             if (!sheet.mounted) return;
-            toast(context, S.paymentDone);
             Navigator.pop(sheet);
+            if (context.mounted) toast(context, S.paymentDone);
           }
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Text(
-                  'Долг: ${money(d.balance)} · ${d.phone}',
-                  style: hintStyle,
-                ),
+              Text(
+                '${S.debtLine(money(d.balance))}\n${d.phone}'.trim(),
+                textAlign: TextAlign.center,
+                style: hintStyle,
               ),
               const SizedBox(height: 8),
               AmountPad(
                 tenge: amount,
+                // Красным: набрано больше, чем человек должен.
+                tooMuch: amount * 100 > d.balance,
                 onChanged: (value) => setState(() => amount = value),
               ),
               const SizedBox(height: 8),

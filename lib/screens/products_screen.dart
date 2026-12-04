@@ -67,8 +67,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Widget _tile(Product p) {
-    final low = p.stock <= 3;
+    final low = p.stock <= lowStockLimit;
     return AppCard(
+      onTap: () => showProductForm(context, widget.store, product: p),
       child: Row(
         children: [
           Expanded(
@@ -77,16 +78,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
               children: [
                 Text(p.name, style: itemStyle),
                 const SizedBox(height: 6),
-                Text(
-                  money(p.price),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                Text(money(p.price), style: priceStyle),
                 const SizedBox(height: 4),
                 Text(
-                  p.stock == 0 ? S.outOfStock : 'На складе: ${p.stock} шт',
+                  p.stock == 0 ? S.outOfStock : S.inStock(p.stock),
                   style: hintStyle.copyWith(color: low ? C.amber : C.muted),
                 ),
               ],

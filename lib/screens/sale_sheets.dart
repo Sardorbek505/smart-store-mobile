@@ -13,7 +13,7 @@ Future<void> showChangeSheet(BuildContext context, int total) {
   var received = 0;
   return showAppSheet<void>(
     context,
-    S.received,
+    S.receivedMoney,
     StatefulBuilder(
       builder: (context, setState) {
         final diff = received * 100 - total;
@@ -63,6 +63,8 @@ class _CustomerPicker extends StatefulWidget {
 class _CustomerPickerState extends State<_CustomerPicker> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
+  String? _error;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -72,7 +74,12 @@ class _CustomerPickerState extends State<_CustomerPicker> {
   }
 
   Future<void> _create() async {
-    if (_name.text.trim().isEmpty) return;
+    if (_saving) return;
+    if (_name.text.trim().isEmpty) {
+      setState(() => _error = S.needName);
+      return;
+    }
+    _saving = true;
     final id = await widget.store.addCustomer(_name.text, _phone.text);
     if (!mounted) return;
     Navigator.pop(context, widget.store.debtors.firstWhere((d) => d.id == id));
@@ -105,6 +112,7 @@ class _CustomerPickerState extends State<_CustomerPicker> {
           decoration: const InputDecoration(labelText: S.phone),
         ),
         const SizedBox(height: 10),
+        ErrorText(_error),
         FilledButton(onPressed: _create, child: const Text(S.save)),
       ],
     );

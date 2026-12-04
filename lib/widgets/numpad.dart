@@ -1,13 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../strings.dart';
 import '../theme.dart';
+import 'common.dart';
 
 /// Крупная сумма и цифровая клавиатура. Сумму вводят в целых тенге.
 class AmountPad extends StatelessWidget {
-  const AmountPad({super.key, required this.tenge, required this.onChanged});
+  const AmountPad({
+    super.key,
+    required this.tenge,
+    required this.onChanged,
+    this.tooMuch = false,
+  });
 
   final int tenge;
+  final bool tooMuch;
   final ValueChanged<int> onChanged;
 
   static const _limit = 100000000;
@@ -24,7 +32,7 @@ class AmountPad extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(money(tenge * 100), style: bigMoney),
+        BigAmount(money(tenge * 100), color: tooMuch ? C.red : C.ink),
         const SizedBox(height: 8),
         GridView.count(
           crossAxisCount: 3,
@@ -41,7 +49,7 @@ class AmountPad extends StatelessWidget {
                   child: key == '<'
                       ? const Icon(
                           Icons.backspace_outlined,
-                          semanticLabel: 'Стереть',
+                          semanticLabel: S.erase,
                         )
                       : Text(
                           key,

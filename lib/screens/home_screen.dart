@@ -9,6 +9,8 @@ import 'report_screen.dart';
 import 'sale_screen.dart';
 import 'scan_screen.dart';
 
+const _saleTab = 1;
+
 /// Четыре вкладки внизу и круглая кнопка сканера посередине.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store});
@@ -21,70 +23,99 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  late final AppLifecycleListener _lifecycle;
 
-  void _scan() {
-    Navigator.push(
+  @override
+  void initState() {
+    super.initState();
+    // Вернулись в приложение на следующий день: отчёт должен пересчитаться.
+    _lifecycle = AppLifecycleListener(onResume: widget.store.reload);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _select(int tab) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _tab = tab);
+  }
+
+  Future<void> _scan() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final toSale = await Navigator.push<bool>(
       context,
-      MaterialPageRoute<void>(builder: (_) => ScanScreen(store: widget.store)),
+      MaterialPageRoute(builder: (_) => ScanScreen(store: widget.store)),
     );
+    if (toSale == true && mounted) _select(_saleTab);
   }
 
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
-    return ListenableBuilder(
-      listenable: store,
-      builder: (context, _) => Scaffold(
-        extendBody: true,
-        body: IndexedStack(
-          index: _tab,
-          children: [
-            ProductsScreen(store: store),
-            SaleScreen(store: store),
-            DebtsScreen(store: store),
-            ReportScreen(store: store),
-          ],
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Кнопка «назад» с любой вкладки ведёт на «Товары», а не закрывает всё.
+    return PopScope(
+      canPop: _tab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => Scaffold(
+          extendBody: true,
+          body: IndexedStack(
+            index: _tab,
+            children: [
+              ProductsScreen(store: store),
+              SaleScreen(store: store),
+              DebtsScreen(store: store),
+              ReportScreen(store: store),
+            ],
+          ),
+          bottomNavigationBar: keyboardOpen ? null : _navBar(store.cartCount),
         ),
-        bottomNavigationBar: _navBar(store.cartCount),
       ),
     );
   }
 
   Widget _navBar(int cartCount) {
-    return SafeArea(
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-        height: 72,
-        decoration: BoxDecoration(
-          color: C.card,
-          borderRadius: BorderRadius.circular(36),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F15161A),
-              blurRadius: 24,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Row(
-            children: [
-              _item(0, Icons.inventory_2_outlined, S.products),
-              _item(1, Icons.shopping_bag_outlined, S.sale, badge: cartCount),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: IconButton.filled(
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: SafeArea(
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          height: 72,
+          decoration: BoxDecoration(
+            color: C.card,
+            borderRadius: BorderRadius.circular(36),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1F15161A),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [
+                _item(0, Icons.inventory_2_outlined, S.products),
+                _item(1, Icons.shopping_bag_outlined, S.sale, badge: cartCount),
+                IconButton.filled(
                   onPressed: _scan,
                   tooltip: S.scan,
                   iconSize: 28,
                   style: IconButton.styleFrom(fixedSize: const Size(58, 58)),
-                  icon: const Icon(Icons.qr_code_scanner),
+                  icon: const Icon(Icons.barcode_reader),
                 ),
-              ),
-              _item(2, Icons.people_outline, S.debts),
-              _item(3, Icons.bar_chart, S.report),
-            ],
+                _item(2, Icons.people_outline, S.debts),
+                _item(3, Icons.bar_chart, S.report),
+              ],
+            ),
           ),
         ),
       ),
@@ -95,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final color = _tab == index ? C.blue : C.muted;
     return Expanded(
       child: InkResponse(
-        onTap: () => setState(() => _tab = index),
+        onTap: () => _select(index),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -108,6 +139,9 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 4),
             Text(
               label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

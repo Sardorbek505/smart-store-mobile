@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../strings.dart';
 import 'database.dart';
 import 'models.dart';
 
@@ -63,6 +64,8 @@ class Store extends ChangeNotifier {
 
   int get cartCount => _cart.values.fold(0, (sum, qty) => sum + qty);
 
+  int qtyInCart(int productId) => _cart[productId] ?? 0;
+
   /// Меняет количество в корзине. Больше остатка положить нельзя.
   bool changeQty(Product product, int delta) {
     final next = (_cart[product.id] ?? 0) + delta;
@@ -93,6 +96,39 @@ class Store extends ChangeNotifier {
     await reload();
   }
 
+  /// Новая цена и приход товара на склад.
+  Future<void> updateProduct(
+    int id, {
+    required int price,
+    int received = 0,
+  }) async {
+    if (price <= 0 || received < 0) throw ArgumentError(S.badPrice);
+    await db.rawUpdate(
+      'UPDATE products SET price = ?, stock = stock + ? WHERE id = ?',
+      [price, received, id],
+    );
+    await reload();
+  }
+
+  /// Стирает всё и заново кладёт демо-данные с сегодняшними датами.
+  Future<void> resetDemo() async {
+    await db.transaction((txn) async {
+      for (final table in [
+        'sale_items',
+        'sales',
+        'debt_payments',
+        'customers',
+        'products',
+      ]) {
+        await txn.delete(table);
+      }
+      await txn.delete('sqlite_sequence'); // номера снова с 1
+      await seedDemo(txn, now);
+    });
+    _cart.clear();
+    await reload();
+  }
+
   Future<int> addCustomer(String name, String phone) async {
     final id = await db.insert('customers', {
       'name': name.trim(),
@@ -106,7 +142,7 @@ class Store extends ChangeNotifier {
   /// [debtorId] == null значит оплата наличными.
   Future<void> checkout({int? debtorId}) async {
     final lines = cart;
-    if (lines.isEmpty) throw StateError('Корзина пуста');
+    if (lines.isEmpty) throw StateError(S.emptyCart);
     final total = cartTotal;
     await db.transaction((txn) async {
       final saleId = await txn.insert('sales', {
@@ -121,7 +157,7 @@ class Store extends ChangeNotifier {
           [line.qty, line.product.id, line.qty],
         );
         if (changed == 0) {
-          throw StateError('Не хватает остатка: ${line.product.name}');
+          throw StateError(S.shortStock(line.product.name));
         }
         await txn.insert('sale_items', {
           'sale_id': saleId,
@@ -137,7 +173,7 @@ class Store extends ChangeNotifier {
 
   Future<void> payDebt(Debtor debtor, int amount) async {
     if (amount <= 0 || amount > debtor.balance) {
-      throw ArgumentError('Сумма должна быть от 1 до остатка долга');
+      throw ArgumentError(S.badAmount);
     }
     await db.insert('debt_payments', {
       'customer_id': debtor.id,

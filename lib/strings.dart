@@ -1,57 +1,88 @@
-/// Все надписи в одном месте — так проще добавить казахский язык.
+/// Все надписи в одном месте: так проще добавить казахский язык.
 class S {
   static const products = 'Товары';
   static const sale = 'Продажа';
   static const scan = 'Сканер';
   static const debts = 'Долги';
   static const report = 'Отчёт';
+  static const back = 'Назад';
+  static const cancel = 'Отмена';
+
   static const search = 'Название или штрихкод';
   static const nothingFound = 'Ничего не найдено';
   static const newProduct = 'Новый товар';
+  static const editProduct = 'Изменить товар';
   static const name = 'Название';
   static const barcode = 'Штрихкод';
   static const price = 'Цена, ₸';
   static const stock = 'Остаток, шт';
+  static const received = 'Приход, шт';
   static const save = 'Сохранить';
   static const fillAll = 'Заполните все поля';
+  static const badPrice = 'Укажите цену больше нуля';
   static const barcodeTaken = 'Такой штрихкод уже есть';
   static const toCart = 'В корзину';
   static const added = 'Добавлено';
   static const noStock = 'Больше нет на складе';
   static const outOfStock = 'Нет в наличии';
+  static String inStock(int qty) => 'На складе: $qty шт';
+  static String pieces(int qty) => '$qty шт';
+
   static const emptyCart = 'Корзина пуста';
   static const emptyCartHint = 'Добавьте товар из списка или отсканируйте';
   static const total = 'К оплате';
   static const cash = 'Наличные';
   static const onDebt = 'В долг';
+  static const removeOne = 'Убрать одну';
+  static const addOne = 'Добавить одну';
   static const slideToPay = 'Проведите для оплаты';
   static const slideToDebt = 'Проведите: в долг';
-  static const chooseCustomer = 'Кому в долг';
+  static const chooseCustomer = 'Выбрать клиента';
   static const newCustomer = 'Новый клиент';
   static const customerName = 'Имя клиента';
+  static const needName = 'Напишите имя клиента';
   static const phone = 'Телефон';
-  static const received = 'Получено от покупателя';
+  static const receivedMoney = 'Получено от покупателя';
   static const countChange = 'Посчитать сдачу';
   static const change = 'Сдача';
   static const notEnough = 'Не хватает';
+  static const erase = 'Стереть';
   static const saleDone = 'Продажа проведена';
   static const debtDone = 'Долг записан';
+  static String shortStock(String name) => 'Не хватает на складе: $name';
+  static const badAmount = 'Сумма должна быть от 1 до остатка долга';
+
   static const allDebts = 'Нам должны';
   static const noDebts = 'Долгов нет';
-  static const overdue = 'Просрочен';
+  static String overdue(int days) => 'Просрочен: $days дн.';
+  static String debtSince(String date) => 'Долг с $date';
+  static String debtLine(String sum) => 'Долг: $sum';
   static const takePayment = 'Принять';
   static const allSum = 'Вся сумма';
   static const paymentDone = 'Оплата принята';
+
   static const revenue = 'Выручка сегодня';
-  static const plan = 'от плана';
+  static String ofPlan(int percent, String plan) => '$percent% от плана $plan';
   static const receipts = 'Чеков';
   static const debtPaid = 'Вернули долгов';
   static const topToday = 'Лучше всего продаётся';
   static const noSales = 'Сегодня продаж ещё нет';
   static const lowStock = 'Заканчивается';
+  static const resetTitle = 'Вернуть демо-данные?';
+  static const resetText =
+      'Все товары, продажи и долги заменятся на учебный набор.';
+  static const reset = 'Вернуть';
+  static const resetDone = 'Демо-данные восстановлены';
+
   static const manualCode = 'Или введите штрихкод';
   static const find = 'Найти';
+  static const aim = 'Наведите камеру на штрихкод';
+  static const torch = 'Фонарик';
   static const notFound = 'Товара с таким кодом нет';
   static const addIt = 'Добавить товар';
   static const noCamera = 'Камера недоступна. Введите код вручную.';
+  static const undo = 'Отменить';
+  static const oneMore = 'Ещё один';
+  static String inCart(int qty) => 'В корзине: $qty шт';
+  static String goToSale(String sum) => 'К продаже: $sum';
 }

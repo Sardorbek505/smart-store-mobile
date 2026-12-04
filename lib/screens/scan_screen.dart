@@ -1,14 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../data/models.dart';
+import '../data/scan_gate.dart';
 import '../data/store.dart';
-import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'product_form.dart';
+import 'scan_result.dart';
 
+/// Камера сверху, под ней результат. Найденный товар сразу идёт в корзину.
+/// Закрывается с true, если нужно перейти к продаже.
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key, required this.store});
 
@@ -19,115 +21,177 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
+  final _camera = MobileScannerController();
   final _manual = TextEditingController();
+  final _gate = ScanGate();
   String _code = '';
+  bool _added = false;
 
   @override
   void dispose() {
+    _camera.dispose();
     _manual.dispose();
     super.dispose();
   }
 
   void _found(String code) {
-    if (code.isEmpty || code == _code) return;
-    setState(() => _code = code);
+    if (code.isEmpty) return;
+    final product = widget.store.findByBarcode(code);
+    final added = product != null && widget.store.changeQty(product, 1);
+    if (added) HapticFeedback.mediumImpact();
+    setState(() {
+      _code = code;
+      _added = added;
+    });
   }
 
   void _onDetect(BarcodeCapture capture) {
+    // Пока открыта шторка нового товара, камеру не слушаем.
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final value = capture.barcodes.firstOrNull?.rawValue;
-    if (value != null) _found(value);
+    if (value != null && _gate.accept(value, DateTime.now())) _found(value);
+  }
+
+  void _undo() {
+    final product = widget.store.findByBarcode(_code);
+    if (product == null) return;
+    widget.store.changeQty(product, -1);
+    setState(() => _added = false);
+  }
+
+  void _submitManual() {
+    FocusScope.of(context).unfocus();
+    _found(_manual.text.trim());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.scan), backgroundColor: C.bg),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(radiusL),
-            child: SizedBox(
-              height: 300,
-              child: MobileScanner(
-                onDetect: _onDetect,
-                errorBuilder: (context, error) => const ColoredBox(
-                  color: C.ink,
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Text(
-                        S.noCamera,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, _) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            children: [
+              _header(),
+              const SizedBox(height: 12),
+              _viewfinder(),
+              const SizedBox(height: 12),
+              _manualField(),
+              const SizedBox(height: 12),
+              if (_code.isNotEmpty)
+                ScanResult(
+                  store: widget.store,
+                  code: _code,
+                  canUndo: _added,
+                  onUndo: _undo,
+                  onMore: () => _found(_code),
                 ),
-              ),
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _manual,
-            keyboardType: TextInputType.number,
-            onSubmitted: (v) => _found(v.trim()),
-            decoration: InputDecoration(
-              hintText: S.manualCode,
-              suffixIcon: IconButton(
-                tooltip: S.find,
-                icon: const Icon(Icons.search),
-                onPressed: () {
-                  FocusScope.of(context).unfocus();
-                  _found(_manual.text.trim());
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (_code.isNotEmpty)
-            ListenableBuilder(
-              listenable: widget.store,
-              builder: (context, _) =>
-                  _result(widget.store.findByBarcode(_code)),
-            ),
-        ],
+        ),
+      ),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: widget.store,
+        builder: (context, _) => CartStrip(store: widget.store),
       ),
     );
   }
 
-  Widget _result(Product? product) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(product?.name ?? S.notFound, style: itemStyle),
-          const SizedBox(height: 6),
-          Text(
-            product == null
-                ? _code
-                : '${money(product.price)} · на складе ${product.stock} шт',
-            style: hintStyle,
-          ),
-          const SizedBox(height: 12),
-          if (product == null)
-            FilledButton(
-              onPressed: () =>
-                  showProductForm(context, widget.store, barcode: _code),
-              child: const Text(S.addIt),
-            )
-          else
-            FilledButton(
-              onPressed: product.stock == 0
-                  ? null
-                  : () => toast(
-                      context,
-                      widget.store.changeQty(product, 1) ? S.added : S.noStock,
-                    ),
-              child: const Text(S.toCart),
+  Widget _header() {
+    return Row(
+      children: [
+        IconButton(
+          tooltip: S.back,
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back),
+        ),
+        const SizedBox(width: 4),
+        const Expanded(child: ScreenTitle(S.scan)),
+        ValueListenableBuilder(
+          valueListenable: _camera,
+          builder: (context, state, _) {
+            if (state.torchState == TorchState.unavailable) {
+              return const SizedBox.shrink();
+            }
+            final on = state.torchState == TorchState.on;
+            return IconButton.filledTonal(
+              tooltip: S.torch,
+              isSelected: on,
+              onPressed: _camera.toggleTorch,
+              icon: Icon(on ? Icons.flashlight_on : Icons.flashlight_off),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _viewfinder() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radiusL),
+      child: SizedBox(
+        height: 260,
+        child: ColoredBox(
+          color: C.ink,
+          child: MobileScanner(
+            controller: _camera,
+            onDetect: _onDetect,
+            overlayBuilder: (context, constraints) => const _Aim(),
+            errorBuilder: (context, error) => const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  S.noCamera,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
             ),
-        ],
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _manualField() {
+    return TextField(
+      controller: _manual,
+      keyboardType: TextInputType.number,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _submitManual(),
+      decoration: InputDecoration(
+        hintText: S.manualCode,
+        suffixIcon: IconButton(
+          tooltip: S.find,
+          icon: const Icon(Icons.search),
+          onPressed: _submitManual,
+        ),
+      ),
+    );
+  }
+}
+
+/// Рамка прицела: куда подносить штрихкод.
+class _Aim extends StatelessWidget {
+  const _Aim();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 240,
+          height: 120,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.white, width: 2),
+            borderRadius: BorderRadius.circular(radiusS),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(S.aim, style: TextStyle(color: Colors.white, fontSize: 13)),
+      ],
     );
   }
 }
