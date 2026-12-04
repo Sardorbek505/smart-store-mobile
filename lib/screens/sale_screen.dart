@@ -137,13 +137,10 @@ class _SaleScreenState extends State<SaleScreen> {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Swap(
-                      alignment: Alignment.centerRight,
-                      child: BigAmount(
-                        money(total),
-                        key: ValueKey(total),
-                        fontSize: 32,
-                      ),
+                    child: BigAmount(
+                      money(total),
+                      fontSize: 32,
+                      rolling: total,
                     ),
                   ),
                 ),

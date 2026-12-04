@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_store_mobile/data/database.dart';
 import 'package:smart_store_mobile/data/store.dart';
+import 'package:smart_store_mobile/format.dart';
 import 'package:smart_store_mobile/main.dart';
 import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/theme.dart';
+import 'package:smart_store_mobile/widgets/motion.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Все экраны и шторки на маленьком телефоне с крупным шрифтом.
@@ -195,6 +197,32 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(store.receipts, hasLength(before));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('цифры крутятся и останавливаются на новой сумме', (
+    tester,
+  ) async {
+    final store = await open(tester, 1);
+    final product = store.products.firstWhere((p) => p.stock > 2);
+    store.changeQty(product, 1);
+    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.pumpAndSettle();
+
+    store.changeQty(product, 1);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    final shown = find.byWidgetPredicate(
+      (w) => w is RollingNumber && w.text == money(product.price * 2),
+    );
+    expect(shown, findsOneWidget);
+    // Старые цифры уехали: в числе по одному знаку на разряд.
+    expect(
+      find.descendant(of: shown, matching: find.byType(Text)),
+      findsNWidgets(money(product.price * 2).length),
+    );
     expect(tester.takeException(), isNull);
   });
 

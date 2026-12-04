@@ -92,3 +92,81 @@ class _BumpState extends State<Bump> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) =>
       ScaleTransition(scale: _scale, child: widget.child);
 }
+
+/// Число, которое «крутится» как барабан: меняются только изменившиеся
+/// цифры. Выросло — новые выезжают снизу, уменьшилось — сверху.
+class RollingNumber extends StatefulWidget {
+  const RollingNumber(
+    this.text, {
+    super.key,
+    required this.value,
+    required this.style,
+  });
+
+  final String text; // что показать, например «64 550 ₸»
+  final int value; // по нему понятно, выросло число или уменьшилось
+  final TextStyle style;
+
+  @override
+  State<RollingNumber> createState() => _RollingNumberState();
+}
+
+class _RollingNumberState extends State<RollingNumber> {
+  bool _up = true;
+
+  @override
+  void didUpdateWidget(RollingNumber old) {
+    super.didUpdateWidget(old);
+    if (widget.value != old.value) _up = widget.value > old.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final chars = widget.text.characters.toList();
+    return Semantics(
+      label: widget.text,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Разряды считаем справа: единицы всегда остаются единицами.
+          for (var i = 0; i < chars.length; i++)
+            _slot(context, chars[i], chars.length - i),
+        ],
+      ),
+    );
+  }
+
+  Widget _slot(BuildContext context, String char, int place) {
+    return ClipRect(
+      key: ValueKey(place),
+      child: AnimatedSwitcher(
+        duration: motionOf(context, const Duration(milliseconds: 320)),
+        switchInCurve: motionCurve,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final incoming = child.key == ValueKey(char);
+          final from = (_up ? 0.8 : -0.8) * (incoming ? 1 : -1);
+          return AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) {
+              final away = 1 - animation.value;
+              return FractionalTranslation(
+                translation: Offset(0, from * away),
+                child: Opacity(
+                  opacity: animation.value.clamp(0.0, 1.0),
+                  child: ImageFiltered(
+                    enabled: away > 0.01,
+                    imageFilter: ImageFilter.blur(sigmaY: 3 * away),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+        child: Text(char, key: ValueKey(char), style: widget.style),
+      ),
+    );
+  }
+}

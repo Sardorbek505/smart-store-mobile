@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../strings.dart';
 import '../theme.dart';
+import 'motion.dart';
 
 /// Белая карточка без рамки и тени.
 class AppCard extends StatelessWidget {
@@ -94,20 +95,24 @@ class BigAmount extends StatelessWidget {
     super.key,
     this.fontSize = 44,
     this.color = C.ink,
+    this.rolling,
   });
 
   final String text;
   final double fontSize;
   final Color color;
 
+  /// Само число: если задано, цифры при изменении крутятся.
+  final int? rolling;
+
   @override
   Widget build(BuildContext context) {
+    final style = bigMoney.copyWith(fontSize: fontSize, color: color);
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(
-        text,
-        style: bigMoney.copyWith(fontSize: fontSize, color: color),
-      ),
+      child: rolling == null
+          ? Text(text, style: style)
+          : RollingNumber(text, value: rolling!, style: style),
     );
   }
 }

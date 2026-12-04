@@ -28,7 +28,7 @@ class DebtsScreen extends StatelessWidget {
       title: S.debts,
       children: [
         const Center(child: Text(S.allDebts, style: hintStyle)),
-        BigAmount(money(total)),
+        BigAmount(money(total), rolling: total),
         const SizedBox(height: 16),
         if (owing.isEmpty)
           const Center(child: Text(S.noDebts, style: hintStyle)),
