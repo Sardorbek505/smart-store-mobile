@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/barcode_icon.dart';
 import 'debts_screen.dart';
 import 'products_screen.dart';
 import 'report_screen.dart';
@@ -108,9 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 IconButton.filled(
                   onPressed: _scan,
                   tooltip: S.scan,
-                  iconSize: 28,
+
                   style: IconButton.styleFrom(fixedSize: const Size(58, 58)),
-                  icon: const Icon(Icons.barcode_reader),
+                  icon: const BarcodeIcon(),
                 ),
                 _item(2, Icons.people_outline, S.debts),
                 _item(3, Icons.bar_chart, S.report),

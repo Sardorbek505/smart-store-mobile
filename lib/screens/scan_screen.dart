@@ -190,7 +190,17 @@ class _Aim extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(S.aim, style: TextStyle(color: Colors.white, fontSize: 13)),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xB315161A),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            S.aim,
+            style: TextStyle(color: Colors.white, fontSize: 13),
+          ),
+        ),
       ],
     );
   }
