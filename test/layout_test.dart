@@ -301,6 +301,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('потянули список вниз — открылся поиск', (tester) async {
+    await open(tester, 1);
+    bool searching() => tester
+        .widget<EditableText>(find.byType(EditableText).first)
+        .focusNode
+        .hasFocus;
+    final list = find.byType(ListView).first;
+
+    // Чуть-чуть потянули: поиск не открывается.
+    await tester.drag(list, const Offset(0, 60));
+    await tester.pumpAndSettle();
+    expect(searching(), isFalse);
+
+    final finger = await tester.startGesture(tester.getCenter(list));
+    for (var i = 0; i < 12; i++) {
+      await finger.moveBy(const Offset(0, 25));
+      await tester.pump();
+    }
+    expect(find.byKey(const Key('pullIcon')), findsOneWidget);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(searching(), isTrue);
+    expect(find.byKey(const Key('pullIcon')), findsNothing);
+  });
+
+  testWidgets('прокрутка снизу до верха поиск не открывает', (tester) async {
+    await open(tester, 1);
+    final list = find.byType(ListView).first;
+    await tester.drag(list, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.drag(list, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(find.byType(EditableText).first);
+    expect(field.focusNode.hasFocus, isFalse);
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));

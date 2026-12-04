@@ -6,6 +6,7 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/pull_search.dart';
 import '../widgets/qty_stepper.dart';
 import 'product_form.dart';
 import 'qty_dialog.dart';
@@ -24,12 +25,14 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   String _query = '';
   StockFilter _filter = StockFilter.all;
 
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -60,43 +63,47 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final found = _found;
-    return ScreenBody(
-      title: S.products,
-      action: IconButton.filledTonal(
-        tooltip: S.newProduct,
-        onPressed: () => showProductForm(context, widget.store),
-        icon: const Icon(Icons.add),
-      ),
-      children: [
-        TextField(
-          controller: _search,
-          onChanged: (value) => setState(() => _query = value),
-          decoration: InputDecoration(
-            hintText: S.search,
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: S.clear,
-                    icon: const Icon(Icons.close),
-                    onPressed: _clear,
-                  ),
-          ),
+    return PullToSearch(
+      onSearch: _searchFocus.requestFocus,
+      child: ScreenBody(
+        title: S.products,
+        action: IconButton.filledTonal(
+          tooltip: S.newProduct,
+          onPressed: () => showProductForm(context, widget.store),
+          icon: const Icon(Icons.add),
         ),
-        const SizedBox(height: 8),
-        _filters(),
-        const SizedBox(height: 8),
-        if (found.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: Text(S.nothingFound, style: hintStyle)),
+        children: [
+          TextField(
+            controller: _search,
+            focusNode: _searchFocus,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: S.search,
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: S.clear,
+                      icon: const Icon(Icons.close),
+                      onPressed: _clear,
+                    ),
+            ),
           ),
-        for (final product in found)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _tile(product),
-          ),
-      ],
+          const SizedBox(height: 8),
+          _filters(),
+          const SizedBox(height: 8),
+          if (found.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: Text(S.nothingFound, style: hintStyle)),
+            ),
+          for (final product in found)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _tile(product),
+            ),
+        ],
+      ),
     );
   }
 
