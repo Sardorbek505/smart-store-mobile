@@ -304,13 +304,18 @@ class _PaymentSwitch extends StatelessWidget {
               ),
             ),
           ),
-          Row(children: [_option(S.cash, false), _option(S.onDebt, true)]),
+          Row(
+            children: [
+              _option(context, S.cash, false),
+              _option(context, S.onDebt, true),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _option(String label, bool value) {
+  Widget _option(BuildContext context, String label, bool value) {
     final selected = onDebt == value;
     return Expanded(
       child: Semantics(
@@ -323,12 +328,15 @@ class _PaymentSwitch extends StatelessWidget {
             onTap: () => onChanged(value),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 11),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
+              // Цвет надписи меняется вместе с переездом таблетки.
+              child: AnimatedDefaultTextStyle(
+                duration: motionOf(context),
+                curve: motionCurve,
                 style: itemStyle.copyWith(
+                  fontFamily: fontName,
                   color: selected ? Colors.white : C.ink,
                 ),
+                child: Text(label, textAlign: TextAlign.center),
               ),
             ),
           ),
