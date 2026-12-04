@@ -46,17 +46,22 @@ class _SaleScreenState extends State<SaleScreen> {
       return;
     }
     if (!mounted) return;
+    final title = _onDebt ? S.debtDone : S.saleDone;
+    // «Отменить» показываем, когда чек ушёл: иначе он закрывал бы кнопку.
     showPrintedReceipt(
       context,
-      title: _onDebt ? S.debtDone : S.saleDone,
+      title: title,
       lines: lines,
       total: total,
-    );
-    toast(
-      context,
-      _onDebt ? S.debtDone : S.saleDone,
-      actionLabel: S.undo,
-      onAction: () => _undo(saleId),
+      onClosed: () {
+        if (!mounted) return;
+        toast(
+          context,
+          title,
+          actionLabel: S.undo,
+          onAction: () => _undo(saleId),
+        );
+      },
     );
     setState(() {
       _customer = null;

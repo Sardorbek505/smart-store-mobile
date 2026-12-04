@@ -148,6 +148,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text(S.andMore(2)), findsOneWidget);
+    // Пока чек на экране, кнопки отмены под ним нет.
+    expect(find.text(S.undo), findsNothing);
     await tester.pumpAndSettle();
 
     expect(find.text(S.andMore(2)), findsNothing);

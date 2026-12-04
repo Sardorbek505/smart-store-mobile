@@ -10,14 +10,18 @@ import '../theme.dart';
 import 'common.dart';
 
 /// После оплаты из щели «выезжает» чек и на нём рисуется галочка.
-/// Уходит сам, можно закрыть касанием.
+/// Уходит сам, можно закрыть касанием; после этого вызывается [onClosed].
 void showPrintedReceipt(
   BuildContext context, {
   required String title,
   required List<CartLine> lines,
   required int total,
+  required VoidCallback onClosed,
 }) {
-  if (MediaQuery.disableAnimationsOf(context)) return;
+  if (MediaQuery.disableAnimationsOf(context)) {
+    onClosed();
+    return;
+  }
   HapticFeedback.heavyImpact();
   late final OverlayEntry entry;
   var open = true;
@@ -25,6 +29,7 @@ void showPrintedReceipt(
     if (!open) return;
     open = false;
     entry.remove();
+    onClosed();
   }
 
   entry = OverlayEntry(
