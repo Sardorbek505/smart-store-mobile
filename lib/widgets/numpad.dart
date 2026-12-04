@@ -64,7 +64,7 @@ class AmountPad extends StatelessWidget {
                       : Text(
                           key,
                           style: const TextStyle(
-                            fontSize: 24,
+                            fontSize: keyFont,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

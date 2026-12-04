@@ -95,7 +95,7 @@ class _PullToSearchState extends State<PullToSearch> {
                         shape: BoxShape.circle,
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x2615161A),
+                            color: C.shadow,
                             blurRadius: 14,
                             offset: Offset(0, 6),
                           ),

@@ -104,11 +104,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
           color: C.blue,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(
-              color: Color(0x3315161A),
-              blurRadius: 12,
-              offset: Offset(0, 6),
-            ),
+            BoxShadow(color: C.shadow, blurRadius: 12, offset: Offset(0, 6)),
           ],
         ),
         child: Text(
@@ -116,7 +112,7 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
           textScaler: TextScaler.noScaling,
           style: const TextStyle(
             fontFamily: fontName,
-            fontSize: 20,
+            fontSize: flyFont,
             fontWeight: FontWeight.w700,
             color: Colors.white,
             decoration: TextDecoration.none,

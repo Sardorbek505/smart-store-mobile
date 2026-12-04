@@ -95,7 +95,7 @@ class _SlideToPayState extends State<SlideToPay> {
                     height: _knob,
                     child: const DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: Color(0x33000000),
+                        color: C.shadow,
                         shape: StadiumBorder(),
                       ),
                     ),
@@ -109,7 +109,7 @@ class _SlideToPayState extends State<SlideToPay> {
                           widget.label,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 15,
+                            fontSize: itemFont,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

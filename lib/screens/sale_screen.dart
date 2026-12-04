@@ -369,7 +369,7 @@ class _PaymentSwitch extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: C.bg,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(radiusPill),
       ),
       child: Stack(
         children: [

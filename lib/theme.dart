@@ -15,10 +15,21 @@ class C {
   static const red = Color(0xFFC0362C); // ошибка
   static const onBlueMuted = Color(0xFFE3E7FA); // пояснения на синем
   static const onBlueTrack = Color(0x40FFFFFF); // дорожка дуги на синем
+  static const scrim = Color(0x99131722); // затемнение под чеком
+  static const glass = Color(0xB3131722); // плашка поверх камеры
+  static const shadow = Color(0x33131722); // тень того, что приподнято
 }
 
 const radiusS = 12.0;
-const radiusL = 18.0;
+const radiusL = 18.0; // карточки и диалоги
+const radiusSheet = 28.0; // верх нижней шторки
+const radiusPill = 30.0; // переключатель-таблетка
+const radiusSlot = 5.0; // щель, из которой выходит чек
+
+// Размеры шрифта вне шкалы: по одному на особое место.
+const keyFont = 24.0; // цифры клавиатуры
+const flyFont = 20.0; // буква в летящем кружке
+const logoFont = 30.0; // название на заставке
 const fontName = 'Golos';
 
 ThemeData buildTheme() {
@@ -73,7 +84,7 @@ ThemeData buildTheme() {
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: C.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
@@ -129,9 +140,11 @@ const headStyle = TextStyle(
 );
 const priceStyle = headStyle;
 
+const itemFont = 15.0;
+
 /// Название строки, кнопки, заголовок раздела.
 const itemStyle = TextStyle(
-  fontSize: 15,
+  fontSize: itemFont,
   fontWeight: FontWeight.w600,
   height: 1.35,
 );

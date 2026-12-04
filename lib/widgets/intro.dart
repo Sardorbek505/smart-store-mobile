@@ -146,7 +146,7 @@ class _IntroPainter extends CustomPainter {
         text: 'Smart Store',
         style: TextStyle(
           fontFamily: fontName,
-          fontSize: 30,
+          fontSize: logoFont,
           fontWeight: FontWeight.w700,
           color: Colors.white.withValues(alpha: shown),
         ),

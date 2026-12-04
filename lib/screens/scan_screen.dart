@@ -228,13 +228,10 @@ class _Aim extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xB315161A),
-            borderRadius: BorderRadius.circular(20),
+            color: C.glass,
+            borderRadius: BorderRadius.circular(radiusL),
           ),
-          child: const Text(
-            S.aim,
-            style: TextStyle(color: Colors.white, fontSize: 13),
-          ),
+          child: Text(S.aim, style: hintStyle.copyWith(color: Colors.white)),
         ),
       ],
     );

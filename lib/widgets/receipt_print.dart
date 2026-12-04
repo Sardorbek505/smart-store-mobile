@@ -94,7 +94,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
           return Opacity(
             opacity: shown,
             child: Material(
-              color: const Color(0x9915161A),
+              color: C.scrim,
               child: SafeArea(
                 child: Center(
                   child: SingleChildScrollView(
@@ -121,7 +121,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
           height: 10,
           decoration: BoxDecoration(
             color: C.ink,
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(radiusSlot),
           ),
         ),
         ClipRect(
