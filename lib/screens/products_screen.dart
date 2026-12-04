@@ -6,6 +6,8 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/leaving.dart';
+import '../widgets/motion.dart';
 import '../widgets/pull_search.dart';
 import '../widgets/qty_stepper.dart';
 import 'product_form.dart';
@@ -27,6 +29,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+  int? _leaving; // товар, который сейчас уезжает из списка
   StockFilter _filter = StockFilter.all;
 
   @override
@@ -58,6 +61,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
     } else if (first) {
       widget.onAdded(button, product.name);
     }
+  }
+
+  Future<void> _edit(Product p) async {
+    final delete = await showProductForm(context, widget.store, product: p);
+    if (delete != true || !mounted) return;
+    setState(() => _leaving = p.id);
+    await Future<void>.delayed(motionOf(context, leaveTime));
+    await widget.store.deleteProduct(p.id);
+    if (!mounted) return;
+    setState(() => _leaving = null);
+    toast(context, S.productDeleted);
   }
 
   @override
@@ -98,9 +112,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: Center(child: Text(S.nothingFound, style: hintStyle)),
             ),
           for (final product in found)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _tile(product),
+            Leaving(
+              key: ValueKey(product.id),
+              leaving: _leaving == product.id,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _tile(product),
+              ),
             ),
         ],
       ),
@@ -139,7 +157,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget _tile(Product p) {
     final low = p.stock <= lowStockLimit;
     return AppCard(
-      onTap: () => showProductForm(context, widget.store, product: p),
+      onTap: () => _edit(p),
       child: Row(
         children: [
           Expanded(

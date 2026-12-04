@@ -412,6 +412,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('удалённый товар уезжает из списка', (tester) async {
+    final store = await open(tester, 1.3);
+    final product = store.products.first;
+    await tap(tester, find.text(product.name));
+    await tap(tester, find.text(S.deleteProduct));
+    await tester.tap(find.text(S.delete).last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Шторка закрывается, а товар ещё в списке: он только начинает уезжать.
+    expect(store.products.any((p) => p.id == product.id), isTrue);
+
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(store.products.any((p) => p.id == product.id), isFalse);
+    expect(find.text(product.name), findsNothing);
+    expect(find.text(S.productDeleted), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));

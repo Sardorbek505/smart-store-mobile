@@ -9,14 +9,16 @@ import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
 import 'scan_code_screen.dart';
 
-/// Без [product] создаёт новый товар, с ним правит, принимает приход и удаляет.
-Future<void> showProductForm(
+/// Без [product] создаёт новый товар, с ним правит и принимает приход.
+/// Возвращает true, если продавец подтвердил удаление: удаляет тот, кто
+/// показывает список, чтобы строка исчезла у него на глазах.
+Future<bool?> showProductForm(
   BuildContext context,
   Store store, {
   Product? product,
   String barcode = '',
 }) {
-  return showAppSheet<void>(
+  return showAppSheet<bool>(
     context,
     product == null ? S.newProduct : S.editProduct,
     product == null
@@ -197,11 +199,7 @@ class _EditProductFormState extends State<_EditProductForm> {
       text: S.deleteText(widget.product.name),
       yes: S.delete,
     );
-    if (!yes) return;
-    await widget.store.deleteProduct(widget.product.id);
-    if (!mounted) return;
-    toast(context, S.productDeleted);
-    Navigator.pop(context);
+    if (yes && mounted) Navigator.pop(context, true);
   }
 
   @override
