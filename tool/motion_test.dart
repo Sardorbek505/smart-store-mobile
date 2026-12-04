@@ -121,6 +121,27 @@ void main() {
     await record(46);
     await tap(find.byIcon(Icons.bar_chart).last);
     await record(14);
+
+    await tester.drag(
+      find.byType(Scrollable).hitTestable().first,
+      const Offset(0, -380),
+    );
+    await tester.pumpAndSettle();
+    await record(4);
+    await tap(find.text(S.days30));
+    await record(14);
+    await tap(find.text(S.days7));
+    await record(12);
+
+    await tap(find.byIcon(Icons.inventory_2_outlined).last);
+    await record(8);
+    final pull = await tester.startGesture(const Offset(200, 300));
+    for (var i = 0; i < 12; i++) {
+      await pull.moveBy(const Offset(0, 22));
+      await record(1);
+    }
+    await pull.up();
+    await record(10);
     debugDisableShadows = true;
   });
 }

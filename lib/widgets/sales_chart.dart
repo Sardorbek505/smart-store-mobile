@@ -183,14 +183,22 @@ class _SalesChartState extends State<SalesChart>
               width: math.min(22, slot * 0.7),
               height: math.max(4, _barHeight * share),
               decoration: BoxDecoration(
-                color: picked ? C.blue : C.blueSoft,
+                // Тонкие столбики месяца чуть темнее, иначе их не видно.
+                color: picked
+                    ? C.blue
+                    : Color.lerp(
+                        C.blueSoft,
+                        C.blue.withValues(alpha: 0.35),
+                        _morph.value,
+                      ),
                 borderRadius: BorderRadius.circular(math.min(6, slot * 0.25)),
               ),
             ),
           ),
         ),
         const SizedBox(height: 6),
-        if (namesShown > 0)
+        // Прошлым дням подписи не нужны: в узком столбике они слипаются.
+        if (namesShown > 0 && index >= _older)
           Opacity(
             opacity: namesShown,
             child: Text(
