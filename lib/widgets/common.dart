@@ -5,8 +5,8 @@ import '../strings.dart';
 import '../theme.dart';
 import 'motion.dart';
 
-/// Белая карточка без рамки и тени.
-class AppCard extends StatelessWidget {
+/// Белая карточка без рамки и тени. Нажимаемая чуть поддаётся под пальцем.
+class AppCard extends StatefulWidget {
   const AppCard({super.key, required this.child, this.onTap, this.padding});
 
   final Widget child;
@@ -14,18 +14,35 @@ class AppCard extends StatelessWidget {
   final EdgeInsets? padding;
 
   @override
+  State<AppCard> createState() => _AppCardState();
+}
+
+class _AppCardState extends State<AppCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
+    final card = Material(
       color: C.card,
       borderRadius: BorderRadius.circular(radiusL),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
+        onHighlightChanged: widget.onTap == null
+            ? null
+            : (down) => setState(() => _pressed = down),
         child: Padding(
-          padding: padding ?? const EdgeInsets.all(16),
-          child: child,
+          padding: widget.padding ?? const EdgeInsets.all(16),
+          child: widget.child,
         ),
       ),
+    );
+    if (widget.onTap == null) return card;
+    return AnimatedScale(
+      scale: _pressed ? 0.98 : 1,
+      duration: motionOf(context, const Duration(milliseconds: 120)),
+      curve: motionCurve,
+      child: card,
     );
   }
 }
@@ -77,7 +94,7 @@ class ScreenBody extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 130),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           ScreenTitle(title, action: action, onLongPress: onTitleLongPress),
           const SizedBox(height: 12),
@@ -108,11 +125,13 @@ class BigAmount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = bigMoney.copyWith(fontSize: fontSize, color: color);
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: rolling == null
-          ? Text(text, style: style)
-          : RollingNumber(text, value: rolling!, style: style),
+    return RepaintBoundary(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: rolling == null
+            ? Text(text, style: style)
+            : RollingNumber(text, value: rolling!, style: style),
+      ),
     );
   }
 }

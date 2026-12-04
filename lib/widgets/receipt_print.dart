@@ -64,7 +64,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
     with SingleTickerProviderStateMixin {
   late final _time = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2400),
+    duration: const Duration(milliseconds: 1500),
   );
 
   @override
@@ -90,7 +90,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
       child: AnimatedBuilder(
         animation: _time,
         builder: (context, _) {
-          final shown = _part(0, 0.08) * (1 - _part(0.88, 1));
+          final shown = _part(0, 0.1) * (1 - _part(0.87, 1));
           return Opacity(
             opacity: shown,
             child: Material(
@@ -99,7 +99,9 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
                 child: Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 36),
-                    child: _slot(_paper(), _part(0.04, 0.38)),
+                    child: RepaintBoundary(
+                      child: _slot(_paper(), _part(0.03, 0.36)),
+                    ),
                   ),
                 ),
               ),
@@ -150,10 +152,10 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
           children: [
             Center(
               child: CustomPaint(
-                foregroundPainter: _Burst(_part(0.50, 0.68, Curves.linear)),
+                foregroundPainter: _Burst(_part(0.50, 0.76, Curves.linear)),
                 child: CustomPaint(
                   size: const Size.square(56),
-                  painter: _Check(_part(0.38, 0.56)),
+                  painter: _Check(_part(0.34, 0.56)),
                 ),
               ),
             ),

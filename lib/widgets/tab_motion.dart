@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'motion.dart';
 
-const tabTime = Duration(milliseconds: 300);
+const tabTime = Duration(milliseconds: 180);
 
 /// Открытая вкладка въезжает с той стороны, где стоит её кнопка.
 /// Сама вкладка не пересоздаётся: поиск и прокрутка сохраняются.
@@ -54,9 +54,9 @@ class _TabEnterState extends State<TabEnter>
       builder: (context, child) {
         final t = motionCurve.transform(_controller.value);
         return Opacity(
-          opacity: 0.2 + 0.8 * t,
+          opacity: 0.6 + 0.4 * t,
           child: Transform.translate(
-            offset: Offset(widget.direction * 28 * (1 - t), 0),
+            offset: Offset(widget.direction * 12 * (1 - t), 0),
             child: child,
           ),
         );

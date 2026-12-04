@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Правила движения в приложении: быстро, с торможением в конце,
 /// и только в ответ на действие продавца.
-const motionTime = Duration(milliseconds: 220);
-const motionCurve = Curves.easeOutCubic;
+const motionTime = Duration(milliseconds: 200);
+// Быстрый старт и мягкая остановка: сильнее стандартного ease-out.
+const motionCurve = Cubic(0.23, 1, 0.32, 1);
 
 /// Если в настройках телефона анимации выключены, всё меняется мгновенно.
 Duration motionOf(BuildContext context, [Duration time = motionTime]) =>
@@ -67,11 +68,11 @@ class Bump extends StatefulWidget {
 class _BumpState extends State<Bump> with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 280),
+    duration: const Duration(milliseconds: 260),
   );
   late final _scale = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 1, end: 1.25), weight: 35),
-    TweenSequenceItem(tween: Tween(begin: 1.25, end: 1), weight: 65),
+    TweenSequenceItem(tween: Tween(begin: 1, end: 1.18), weight: 35),
+    TweenSequenceItem(tween: Tween(begin: 1.18, end: 1), weight: 65),
   ]).animate(CurvedAnimation(parent: _controller, curve: motionCurve));
 
   @override
@@ -141,7 +142,7 @@ class _RollingNumberState extends State<RollingNumber> {
     return ClipRect(
       key: ValueKey(place),
       child: AnimatedSwitcher(
-        duration: motionOf(context, const Duration(milliseconds: 320)),
+        duration: motionOf(context, const Duration(milliseconds: 240)),
         switchInCurve: motionCurve,
         switchOutCurve: Curves.easeInCubic,
         transitionBuilder: (child, animation) {

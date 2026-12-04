@@ -79,6 +79,10 @@ class _SalesChartState extends State<SalesChart>
     final shown = _month ? days : days.sublist(_older);
     final sum = shown.fold(0, (sum, d) => sum + d.total);
     final picked = days[_index];
+    return RepaintBoundary(child: _card(sum, picked));
+  }
+
+  Widget _card(int sum, DayTotal picked) {
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

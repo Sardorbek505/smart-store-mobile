@@ -31,6 +31,8 @@ class SmartStoreApp extends StatelessWidget {
         value: SystemUiOverlayStyle.dark.copyWith(
           statusBarColor: Colors.transparent,
           systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: C.card,
+          systemNavigationBarIconBrightness: Brightness.dark,
         ),
         child: child!,
       ),

@@ -51,7 +51,7 @@ class _Flight extends StatefulWidget {
 class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 520),
+    duration: const Duration(milliseconds: 440),
   );
 
   @override
@@ -88,7 +88,10 @@ class _FlightState extends State<_Flight> with SingleTickerProviderStateMixin {
           left: center.dx - _size / 2,
           top: center.dy - _size / 2,
           child: IgnorePointer(
-            child: Transform.scale(scale: 1 - 0.6 * t, child: child),
+            child: Transform.scale(
+              scale: 1 - 0.6 * t,
+              child: RepaintBoundary(child: child),
+            ),
           ),
         );
       },

@@ -20,7 +20,7 @@ class Intro extends StatefulWidget {
 class _IntroState extends State<Intro> with SingleTickerProviderStateMixin {
   late final _time = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2000),
+    duration: const Duration(milliseconds: 1400),
   );
   bool _done = false;
   bool _started = false;
