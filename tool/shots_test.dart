@@ -18,6 +18,12 @@ void main() {
   sqfliteFfiInit();
 
   setUpAll(() async {
+    for (final family in ['Phosphor', 'PhosphorFill']) {
+      final file = family == 'Phosphor' ? 'Phosphor' : 'Phosphor-Fill';
+      await (FontLoader(
+        family,
+      )..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
+    }
     await (FontLoader(
       fontName,
     )..addFont(rootBundle.load('assets/fonts/GolosText.ttf'))).load();
