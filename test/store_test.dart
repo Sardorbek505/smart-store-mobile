@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/data/search.dart';
+import 'package:smart_store_mobile/data/receipt_text.dart';
 import 'package:smart_store_mobile/data/contact.dart';
 import 'package:smart_store_mobile/data/quick_cash.dart';
 import 'package:smart_store_mobile/data/database.dart';
@@ -88,6 +89,27 @@ void main() {
     await store.checkout(transfer: true);
     expect(store.report.transfer, 95000);
   });
+
+  test(
+    'в отправленном чеке название с запятой остаётся одной строкой',
+    () async {
+      final store = await demoStore();
+      final grinder = store.products.firstWhere(
+        (p) => p.name.contains(', 125'),
+      );
+      final other = store.products.firstWhere(
+        (p) => p.stock > 0 && p.id != grinder.id,
+      );
+      store.changeQty(grinder, 1);
+      store.changeQty(other, 1);
+      final id = await store.checkout();
+
+      final receipt = store.receipts.firstWhere((r) => r.id == id);
+      final lines = receiptText(receipt, 'Наличные').split('\n');
+      expect(lines, hasLength(5)); // шапка, две покупки, итог, оплата
+      expect(lines, contains('${grinder.name} × 1'));
+    },
+  );
 
   test('версия в приложении та же, что в pubspec', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();

@@ -362,7 +362,7 @@ class Store extends ChangeNotifier {
     final rows = await db.rawQuery(
       '''
       SELECT s.id, s.created_at, s.total, s.is_transfer, c.name AS customer,
-        GROUP_CONCAT(p.name || ' × ' || i.qty, ', ') AS items
+        GROUP_CONCAT(p.name || ' × ' || i.qty, char(10)) AS items
       FROM sales s
       JOIN sale_items i ON i.sale_id = s.id
       JOIN products p ON p.id = i.product_id

@@ -7,7 +7,7 @@ class C {
   static const ink = Color(0xFF131722);
   static const muted = Color(0xFF5C6270);
   static const line = Color(0xFFE1E4EC);
-  static const blue = Color(0xFF4057D9); // действие, цвет значка
+  static const blue = Color(0xFF4057D9); // действие и главная сумма экрана
   static const blueSoft = Color(0xFFE8EBFB); // только то, что можно нажать
   static const bar = Color(0xFFCBD1E1); // невыбранные столбики графика
   static const green = Color(0xFF15834F); // только оплата и успех

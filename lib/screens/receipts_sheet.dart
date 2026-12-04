@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/contact.dart';
 import '../data/models.dart';
+import '../data/receipt_text.dart';
 import '../data/store.dart';
 import '../format.dart';
 import '../icons.dart';
@@ -34,12 +35,7 @@ class _ReceiptsState extends State<_Receipts> {
   }
 
   Future<void> _send(Receipt r) async {
-    final text = S.receiptText(
-      '${shortDate(r.at)} ${shortTime(r.at)}',
-      r.items.split(', ').join('\n'),
-      money(r.total),
-      _how(r),
-    );
+    final text = receiptText(r, _how(r));
     var opened = false;
     try {
       opened = await launchUrl(
@@ -103,7 +99,11 @@ class _ReceiptsState extends State<_Receipts> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(r.items, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(
+            r.items.replaceAll('\n', ', '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           Row(
             children: [
               Expanded(child: Text(_how(r), style: hintStyle)),

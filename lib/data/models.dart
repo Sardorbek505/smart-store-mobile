@@ -87,7 +87,7 @@ class Receipt {
   final int id;
   final DateTime at;
   final int total;
-  final String items; // «Бур × 6, Болгарка × 1»
+  final String items; // по покупке на строку: «Бур × 6\nБолгарка × 1»
   final String? customer; // имя, если продано в долг
   final bool transfer; // оплачено переводом Kaspi
 }

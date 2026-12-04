@@ -41,12 +41,6 @@ class S {
   static const average = 'Средний чек';
   static const addMore = 'Добавить ещё';
   static const sendReceipt = 'Отправить чек';
-  static String receiptText(
-    String when,
-    String items,
-    String sum,
-    String how,
-  ) => 'Smart Store, чек от $when\n$items\nИтого: $sum\n$how';
   static const removeOne = 'Убрать одну';
   static const addOne = 'Добавить одну';
   static const slideToPay = 'Проведите для оплаты';
