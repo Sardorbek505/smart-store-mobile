@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/qty_stepper.dart';
 import 'product_form.dart';
+import 'qty_dialog.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key, required this.store});
@@ -19,8 +20,20 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
+  final _search = TextEditingController();
   String _query = '';
   StockFilter _filter = StockFilter.all;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _search.clear();
+    setState(() => _query = '');
+  }
 
   List<Product> get _found {
     final q = _query.trim().toLowerCase();
@@ -48,10 +61,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
       ),
       children: [
         TextField(
+          controller: _search,
           onChanged: (value) => setState(() => _query = value),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: S.search,
-            prefixIcon: Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: S.clear,
+                    icon: const Icon(Icons.close),
+                    onPressed: _clear,
+                  ),
           ),
         ),
         const SizedBox(height: 8),
@@ -126,6 +147,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             qty: widget.store.qtyInCart(p.id),
             enabled: p.stock > 0,
             onChange: (delta) => _change(p, delta),
+            onType: () => showQtyDialog(context, widget.store, p),
           ),
         ],
       ),

@@ -10,6 +10,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/numpad.dart';
+import 'debtor_sheets.dart';
 
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key, required this.store});
@@ -95,6 +96,26 @@ class DebtsScreen extends StatelessWidget {
                 style: hintStyle,
               ),
               if (phoneDigits(d.phone).isNotEmpty) _contacts(context, d),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => showDebtHistory(context, store, d),
+                    icon: const Icon(Icons.history, size: 18),
+                    label: const Text(S.history),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: () {
+                      // Шторка оплаты показывает старые данные — закрываем.
+                      Navigator.pop(sheet);
+                      showCustomerForm(context, store, d);
+                    },
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text(S.editCustomer),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               AmountPad(
                 tenge: amount,

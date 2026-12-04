@@ -19,13 +19,15 @@ class Store extends ChangeNotifier {
   DayReport report = const DayReport();
   List<Product> popular = []; // что берут чаще всего
   List<Receipt> receipts = []; // сегодняшние чеки, новые сверху
+  List<DayTotal> week = []; // выручка за семь дней, последний — сегодня
   final Map<int, int> _cart = {}; // id товара -> количество
 
   static Future<Store> open() async {
     final path = p.join(await getDatabasesPath(), 'smart_store.db');
     final db = await openDatabase(
       path,
-      version: 1,
+      version: schemaVersion,
+      onUpgrade: (db, from, _) => upgradeSchema(db, from),
       onCreate: (db, _) async {
         await createSchema(db);
         await seedDemo(db, DateTime.now());
@@ -41,12 +43,14 @@ class Store extends ChangeNotifier {
   Future<void> reload() async {
     products = (await db.query(
       'products',
+      where: 'archived = 0',
       orderBy: 'name',
     )).map(Product.fromRow).toList();
     debtors = await _loadDebtors();
     report = await _loadReport();
     popular = await _loadPopular();
     receipts = await _loadReceipts();
+    week = await _loadWeek();
     notifyListeners();
   }
 
@@ -69,6 +73,10 @@ class Store extends ChangeNotifier {
   int get cartCount => _cart.values.fold(0, (sum, qty) => sum + qty);
 
   int qtyInCart(int productId) => _cart[productId] ?? 0;
+
+  /// Задаёт количество числом. 0 убирает товар из корзины.
+  bool setQty(Product product, int qty) =>
+      changeQty(product, qty - qtyInCart(product.id));
 
   /// Меняет количество в корзине. Больше остатка положить нельзя.
   bool changeQty(Product product, int delta) {
@@ -100,18 +108,75 @@ class Store extends ChangeNotifier {
     await reload();
   }
 
-  /// Новая цена и приход товара на склад.
+  /// Исправляет товар и принимает приход на склад.
   Future<void> updateProduct(
     int id, {
+    String? name,
+    String? barcode,
     required int price,
     int received = 0,
   }) async {
     if (price <= 0 || received < 0) throw ArgumentError(S.badPrice);
+    if (name?.trim() == '' || barcode?.trim() == '') {
+      throw ArgumentError(S.fillAll);
+    }
     await db.rawUpdate(
-      'UPDATE products SET price = ?, stock = stock + ? WHERE id = ?',
-      [price, received, id],
+      'UPDATE products SET name = IFNULL(?, name), '
+      'barcode = IFNULL(?, barcode), price = ?, stock = stock + ? '
+      'WHERE id = ?',
+      [name?.trim(), barcode?.trim(), price, received, id],
     );
     await reload();
+  }
+
+  /// Убирает товар из списка. Строка остаётся ради старых чеков,
+  /// а штрихкод освобождается для нового товара.
+  Future<void> deleteProduct(int id) async {
+    await db.rawUpdate(
+      "UPDATE products SET archived = 1, barcode = barcode || '#' || id "
+      'WHERE id = ? AND archived = 0',
+      [id],
+    );
+    _cart.remove(id);
+    await reload();
+  }
+
+  Future<void> updateCustomer(int id, String name, String phone) async {
+    if (name.trim().isEmpty) throw ArgumentError(S.needName);
+    await db.update(
+      'customers',
+      {'name': name.trim(), 'phone': phone.trim()},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    await reload();
+  }
+
+  /// Что человек брал в долг и когда платил. Новое сверху.
+  Future<List<DebtEntry>> debtHistory(int customerId) async {
+    final rows = await db.rawQuery(
+      '''
+      SELECT s.created_at AS at, s.total AS amount,
+        GROUP_CONCAT(p.name || ' × ' || i.qty, ', ') AS items
+      FROM sales s
+      JOIN sale_items i ON i.sale_id = s.id
+      JOIN products p ON p.id = i.product_id
+      WHERE s.customer_id = ? AND s.is_debt = 1
+      GROUP BY s.id
+      UNION ALL
+      SELECT created_at, amount, NULL FROM debt_payments
+      WHERE customer_id = ?
+      ORDER BY at DESC''',
+      [customerId, customerId],
+    );
+    return [
+      for (final row in rows)
+        DebtEntry(
+          DateTime.fromMillisecondsSinceEpoch(row['at'] as int),
+          row['amount'] as int,
+          row['items'] as String?,
+        ),
+    ];
   }
 
   /// Стирает всё и заново кладёт демо-данные с сегодняшними датами.
@@ -280,7 +345,7 @@ class Store extends ChangeNotifier {
     final rows = await db.rawQuery('''
       SELECT p.* FROM products p
       JOIN sale_items i ON i.product_id = p.id
-      WHERE p.stock > 0
+      WHERE p.stock > 0 AND p.archived = 0
       GROUP BY p.id ORDER BY SUM(i.qty) DESC, p.name LIMIT 4''');
     return rows.map(Product.fromRow).toList();
   }
@@ -308,6 +373,22 @@ class Store extends ChangeNotifier {
           customer: row['customer'] as String?,
         ),
     ];
+  }
+
+  /// Выручка по дням: шесть прошлых и сегодня.
+  Future<List<DayTotal>> _loadWeek() async {
+    final result = <DayTotal>[];
+    for (var ago = 6; ago >= 0; ago--) {
+      final day = DateTime(now.year, now.month, now.day - ago);
+      final next = DateTime(now.year, now.month, now.day - ago + 1);
+      final total = await _sum(
+        'SELECT SUM(total) FROM sales '
+        'WHERE created_at >= ? AND created_at < ?',
+        [day.millisecondsSinceEpoch, next.millisecondsSinceEpoch],
+      );
+      result.add(DayTotal(day, total));
+    }
+    return result;
   }
 
   Future<DayReport> _loadReport() async {

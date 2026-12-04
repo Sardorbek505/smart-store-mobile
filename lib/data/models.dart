@@ -90,6 +90,25 @@ class Receipt {
   final String? customer; // имя, если продано в долг
 }
 
+/// Строка истории должника: покупка в долг или оплата.
+class DebtEntry {
+  const DebtEntry(this.at, this.amount, this.items);
+
+  final DateTime at;
+  final int amount;
+  final String? items; // что взял; null — это оплата
+
+  bool get isPayment => items == null;
+}
+
+/// Выручка за один день недельного графика.
+class DayTotal {
+  const DayTotal(this.day, this.total);
+
+  final DateTime day;
+  final int total;
+}
+
 /// Фильтр склада на экране «Товары».
 enum StockFilter {
   all,

@@ -73,6 +73,25 @@ class S {
   static const resetDone = 'Демо-данные восстановлены';
 
   static String andMore(int count) => 'и ещё позиций: $count';
+  static const deleteProduct = 'Удалить товар';
+  static const deleteTitle = 'Удалить товар?';
+  static String deleteText(String name) =>
+      '«$name» пропадёт из списка. Старые чеки останутся.';
+  static const delete = 'Удалить';
+  static const productDeleted = 'Товар удалён';
+  static const clear = 'Очистить';
+  static const qtyTitle = 'Сколько штук';
+  static const done = 'Готово';
+  static const qtyLabel = 'шт';
+  static const editCustomer = 'Изменить';
+  static const customerData = 'Данные клиента';
+  static const history = 'История';
+  static const payment = 'Оплата';
+  static const week = 'Выручка за 7 дней';
+  static String weekTotal(String sum) => 'Всего $sum';
+  static const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  static const scanCode = 'Сканировать штрихкод';
+
   static const popular = 'Ходовые товары';
   static const scanButton = 'Сканировать';
   static const exactCash = 'Без сдачи';

@@ -5,9 +5,11 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
+import 'scan_code_screen.dart';
 
-/// Без [product] создаёт новый товар, с ним меняет цену и принимает приход.
+/// Без [product] создаёт новый товар, с ним правит, принимает приход и удаляет.
 Future<void> showProductForm(
   BuildContext context,
   Store store, {
@@ -93,7 +95,7 @@ class _NewProductFormState extends State<_NewProductForm> {
           decoration: const InputDecoration(labelText: S.name),
         ),
         gap,
-        NumberField(_barcode, S.barcode, maxLength: 14),
+        _BarcodeField(_barcode),
         gap,
         NumberField(_price, S.price),
         gap,
@@ -102,6 +104,31 @@ class _NewProductFormState extends State<_NewProductForm> {
         ErrorText(_error),
         FilledButton(onPressed: _save, child: const Text(S.save)),
       ],
+    );
+  }
+}
+
+/// Поле штрихкода: код можно набрать или считать камерой.
+class _BarcodeField extends StatelessWidget {
+  const _BarcodeField(this.controller);
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return NumberField(
+      controller,
+      S.barcode,
+      maxLength: 14,
+      suffix: IconButton(
+        tooltip: S.scanCode,
+        color: C.blue,
+        icon: const BarcodeIcon(size: 24),
+        onPressed: () async {
+          final code = await scanCode(context);
+          if (code != null) controller.text = code;
+        },
+      ),
     );
   }
 }
@@ -117,6 +144,8 @@ class _EditProductForm extends StatefulWidget {
 }
 
 class _EditProductFormState extends State<_EditProductForm> {
+  late final _name = TextEditingController(text: widget.product.name);
+  late final _barcode = TextEditingController(text: widget.product.barcode);
   late final _price = TextEditingController(
     text: '${widget.product.price ~/ 100}',
   );
@@ -126,44 +155,82 @@ class _EditProductFormState extends State<_EditProductForm> {
 
   @override
   void dispose() {
-    _price.dispose();
-    _received.dispose();
+    for (final c in [_name, _barcode, _price, _received]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _save() async {
     if (_saving) return;
     final price = int.tryParse(_price.text);
+    if (_name.text.trim().isEmpty || _barcode.text.trim().isEmpty) {
+      setState(() => _error = S.fillAll);
+      return;
+    }
     if (price == null || price == 0) {
       setState(() => _error = S.badPrice);
       return;
     }
     _saving = true;
-    await widget.store.updateProduct(
-      widget.product.id,
-      price: price * 100,
-      received: int.tryParse(_received.text) ?? 0,
+    try {
+      await widget.store.updateProduct(
+        widget.product.id,
+        name: _name.text,
+        barcode: _barcode.text,
+        price: price * 100,
+        received: int.tryParse(_received.text) ?? 0,
+      );
+      if (mounted) Navigator.pop(context);
+    } on DatabaseException catch (e) {
+      if (!e.isUniqueConstraintError()) rethrow;
+      if (mounted) setState(() => _error = S.barcodeTaken);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<void> _delete() async {
+    final yes = await confirm(
+      context,
+      title: S.deleteTitle,
+      text: S.deleteText(widget.product.name),
+      yes: S.delete,
     );
-    if (mounted) Navigator.pop(context);
+    if (!yes) return;
+    await widget.store.deleteProduct(widget.product.id);
+    if (!mounted) return;
+    toast(context, S.productDeleted);
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 10);
-    final p = widget.product;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(p.name, style: itemStyle),
-        const SizedBox(height: 4),
-        Text('${p.barcode} · ${S.inStock(p.stock)}', style: hintStyle),
-        const SizedBox(height: 14),
+        TextField(
+          controller: _name,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: S.name),
+        ),
+        gap,
+        _BarcodeField(_barcode),
+        gap,
         NumberField(_price, S.price),
+        gap,
+        Text(S.inStock(widget.product.stock), style: hintStyle),
         gap,
         NumberField(_received, S.received, maxLength: 6),
         gap,
         ErrorText(_error),
         FilledButton(onPressed: _save, child: const Text(S.save)),
+        TextButton(
+          onPressed: _delete,
+          style: TextButton.styleFrom(foregroundColor: C.red),
+          child: const Text(S.deleteProduct),
+        ),
       ],
     );
   }

@@ -6,7 +6,8 @@ const schema = [
     name TEXT NOT NULL,
     barcode TEXT NOT NULL UNIQUE,
     price INTEGER NOT NULL,
-    stock INTEGER NOT NULL)''',
+    stock INTEGER NOT NULL,
+    archived INTEGER NOT NULL DEFAULT 0)''',
   '''CREATE TABLE customers(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -33,6 +34,18 @@ const schema = [
 Future<void> createSchema(Database db) async {
   for (final sql in schema) {
     await db.execute(sql);
+  }
+}
+
+/// Версия 2: товар не стирается, а помечается удалённым,
+/// чтобы старые чеки не потеряли названия.
+const schemaVersion = 2;
+
+Future<void> upgradeSchema(Database db, int from) async {
+  if (from < 2) {
+    await db.execute(
+      'ALTER TABLE products ADD COLUMN archived INTEGER NOT NULL DEFAULT 0',
+    );
   }
 }
 
@@ -95,6 +108,12 @@ Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
   await sale(46, 2, 1, ruslan);
   await sale(12, 1, 1, arman);
   await sale(3, 9, 2, dina);
+  // Прошлая неделя, чтобы в отчёте было что сравнить.
+  await sale(6, 5, 4);
+  await sale(5, 3, 2);
+  await sale(4, 1, 1);
+  await sale(2, 2, 1);
+  await sale(1, 9, 3);
   await sale(0, 3, 1);
   await sale(0, 6, 20);
   await sale(0, 5, 3);

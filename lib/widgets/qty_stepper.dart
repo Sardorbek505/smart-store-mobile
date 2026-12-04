@@ -6,10 +6,16 @@ import 'motion.dart';
 
 /// «− 3 +»: сколько штук в корзине.
 class QtyStepper extends StatelessWidget {
-  const QtyStepper({super.key, required this.qty, required this.onChange});
+  const QtyStepper({
+    super.key,
+    required this.qty,
+    required this.onChange,
+    required this.onType,
+  });
 
   final int qty;
   final ValueChanged<int> onChange; // +1 или −1
+  final VoidCallback onType; // нажали на число: ввести вручную
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +27,25 @@ class QtyStepper extends StatelessWidget {
           onPressed: () => onChange(-1),
           icon: const Icon(Icons.remove),
         ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 22),
-          child: Swap(
-            child: Text(
-              '$qty',
-              key: ValueKey(qty),
-              textAlign: TextAlign.center,
-              style: itemStyle,
+        Tooltip(
+          message: S.qtyTitle,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(radiusS),
+            onTap: onType,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 40),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Swap(
+                  child: Text(
+                    '$qty',
+                    key: ValueKey(qty),
+                    textAlign: TextAlign.center,
+                    style: itemStyle,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -49,11 +66,13 @@ class CartControl extends StatelessWidget {
     required this.qty,
     required this.enabled,
     required this.onChange,
+    required this.onType,
   });
 
   final int qty;
   final bool enabled;
   final ValueChanged<int> onChange;
+  final VoidCallback onType;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +100,6 @@ class CartControl extends StatelessWidget {
       color: C.blueSoft,
       shape: StadiumBorder(),
     ),
-    child: QtyStepper(qty: qty, onChange: onChange),
+    child: QtyStepper(qty: qty, onChange: onChange, onType: onType),
   );
 }

@@ -103,6 +103,24 @@ void main() {
     await tab(Icons.people_outline);
     await tap(find.text(store.debtors.first.name));
     await shot('11-debt');
+    await tester.tap(find.text(S.history));
+    await db();
+    await tester.pumpAndSettle();
+    await shot('12-history');
+    await tap(find.byTooltip(S.cancel).last);
+    await tap(find.byTooltip(S.cancel));
+    await tab(Icons.inventory_2_outlined);
+    await tap(find.text(store.products.first.name));
+    await shot('13-edit');
+    await tap(find.byTooltip(S.cancel));
+    await tap(find.byTooltip(S.toCart));
+    await tap(find.byTooltip(S.qtyTitle));
+    await shot('14-qty');
+    await tap(find.text(S.cancel));
+    await tab(Icons.bar_chart);
+    await tester.drag(find.text(S.receiptsToday), const Offset(0, -330));
+    await tester.pumpAndSettle();
+    await shot('15-week');
     debugDisableShadows = true;
   });
 }

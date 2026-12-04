@@ -119,11 +119,15 @@ class NumberField extends StatelessWidget {
     this.label, {
     super.key,
     this.maxLength = 8,
+    this.suffix,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
   final String label;
   final int maxLength;
+  final Widget? suffix;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +138,8 @@ class NumberField extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(maxLength),
       ],
-      decoration: InputDecoration(labelText: label),
+      autofocus: autofocus,
+      decoration: InputDecoration(labelText: label, suffixIcon: suffix),
     );
   }
 }
@@ -196,6 +201,33 @@ Future<T?> showAppSheet<T>(BuildContext context, String title, Widget child) {
       ),
     ),
   );
+}
+
+/// Вопрос перед тем, что нельзя вернуть. true — согласились.
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String yes,
+}) async {
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(title),
+      content: Text(text),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, false),
+          child: const Text(S.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(yes),
+        ),
+      ],
+    ),
+  );
+  return answer ?? false;
 }
 
 void toast(

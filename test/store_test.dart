@@ -152,6 +152,93 @@ void main() {
     );
   });
 
+  test('товар переименовывается, а чужой штрихкод занять нельзя', () async {
+    final store = await demoStore();
+    final a = store.products[0];
+    final b = store.products[1];
+
+    await store.updateProduct(a.id, name: 'Новое имя', price: a.price);
+
+    expect(store.products.any((p) => p.name == 'Новое имя'), isTrue);
+    await expectLater(
+      store.updateProduct(a.id, barcode: b.barcode, price: a.price),
+      throwsA(anything),
+    );
+  });
+
+  test('удалённый товар пропадает, а чек и штрихкод остаются целы', () async {
+    final store = await demoStore();
+    final product = store.products.firstWhere((p) => p.stock > 1);
+    store.changeQty(product, 1);
+    final id = await store.checkout();
+    store.changeQty(store.products.firstWhere((p) => p.id == product.id), 1);
+
+    await store.deleteProduct(product.id);
+
+    expect(store.products.any((p) => p.id == product.id), isFalse);
+    expect(store.popular.any((p) => p.id == product.id), isFalse);
+    expect(store.cart, isEmpty);
+    final receipt = store.receipts.firstWhere((r) => r.id == id);
+    expect(receipt.items, contains(product.name));
+    await store.addProduct('Замена', product.barcode, 100, 1);
+    expect(store.findByBarcode(product.barcode)!.name, 'Замена');
+  });
+
+  test('база первой версии обновляется без потери товаров', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    addTearDown(db.close);
+    await db.execute(
+      'CREATE TABLE products(id INTEGER PRIMARY KEY, name TEXT, '
+      'barcode TEXT UNIQUE, price INTEGER, stock INTEGER)',
+    );
+    await db.insert('products', {
+      'name': 'Старый',
+      'barcode': '1',
+      'price': 100,
+      'stock': 1,
+    });
+
+    await upgradeSchema(db, 1);
+
+    final row = (await db.query('products', where: 'archived = 0')).single;
+    expect(row['name'], 'Старый');
+  });
+
+  test('количество числом не больше остатка, 0 убирает', () async {
+    final store = await demoStore();
+    final product = store.products.firstWhere((p) => p.stock > 3);
+    expect(store.setQty(product, product.stock), isTrue);
+    expect(store.setQty(product, product.stock + 1), isFalse);
+    expect(store.qtyInCart(product.id), product.stock);
+    expect(store.setQty(product, 0), isTrue);
+    expect(store.cart, isEmpty);
+  });
+
+  test('клиент правится, история складывается в остаток долга', () async {
+    final store = await demoStore();
+    await store.updateCustomer(1, 'Арман С.', '8 701 999 88 77');
+    final arman = store.debtors.firstWhere((d) => d.id == 1);
+    expect(arman.name, 'Арман С.');
+
+    final history = await store.debtHistory(1);
+    final balance = history.fold(
+      0,
+      (sum, e) => sum + (e.isPayment ? -e.amount : e.amount),
+    );
+    expect(balance, arman.balance);
+    expect(history.first.isPayment, isTrue);
+  });
+
+  test('неделя: семь дней, сегодня совпадает с отчётом', () async {
+    final store = await demoStore();
+    expect(store.week, hasLength(7));
+    expect(store.week.last.total, store.report.revenue);
+    expect(store.week.where((d) => d.total > 0).length, greaterThan(4));
+  });
+
   test('камера не добавляет один код дважды подряд', () {
     final gate = ScanGate();
     expect(gate.accept('1', now), isTrue);

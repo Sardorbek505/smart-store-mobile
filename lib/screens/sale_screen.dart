@@ -11,6 +11,7 @@ import '../widgets/motion.dart';
 import '../widgets/qty_stepper.dart';
 import '../widgets/receipt_print.dart';
 import '../widgets/slide_to_pay.dart';
+import 'qty_dialog.dart';
 import 'sale_sheets.dart';
 
 /// Сверху прокручивается чек, снизу всегда видны сумма и оплата.
@@ -198,6 +199,7 @@ class _SaleScreenState extends State<SaleScreen> {
           ),
           QtyStepper(
             qty: line.qty,
+            onType: () => showQtyDialog(context, widget.store, line.product),
             onChange: (delta) {
               if (!widget.store.changeQty(line.product, delta)) {
                 toast(context, S.noStock);

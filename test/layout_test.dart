@@ -62,10 +62,27 @@ void main() {
       expect(find.text(S.editProduct), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));
 
+      // Крестик в поиске.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 900));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'бур');
+      await tester.pumpAndSettle();
+      await tap(tester, find.byTooltip(S.clear));
+      expect(find.byTooltip(S.clear), findsNothing);
+
       // Счётчик на карточке и фильтр склада.
       await tap(tester, find.byTooltip(S.toCart));
       expect(find.byTooltip(S.removeOne), findsOneWidget);
       await tap(tester, find.byTooltip(S.addOne));
+      expect(store.cartCount, 2);
+      // Количество числом: сначала слишком много, потом можно.
+      await tap(tester, find.byTooltip(S.qtyTitle));
+      await tester.enterText(find.byType(TextField).last, '9999');
+      await tap(tester, find.text(S.done));
+      expect(find.text(S.done), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, '2');
+      await tap(tester, find.text(S.done));
+      expect(find.text(S.done), findsNothing);
       expect(store.cartCount, 2);
       await tap(tester, find.byTooltip(S.removeOne));
       await tap(tester, find.byTooltip(S.removeOne));
@@ -110,6 +127,19 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, find.text(store.debtors.first.name));
       expect(find.text(S.whatsapp), findsOneWidget);
+      await tester.ensureVisible(find.text(S.history));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.history));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('+'), findsWidgets);
+      await tap(tester, find.byTooltip(S.cancel).last);
+      await tap(tester, find.text(S.editCustomer));
+      expect(find.text(S.customerData), findsOneWidget);
+      await tap(tester, find.byTooltip(S.cancel));
+      await tap(tester, find.text(store.debtors.first.name));
       await tap(tester, find.text(S.allSum));
       expect(find.text(S.takePayment), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));
@@ -123,7 +153,11 @@ void main() {
       expect(find.text(S.cancelSaleTitle), findsOneWidget);
       await tap(tester, find.text(S.keep));
       await tap(tester, find.byTooltip(S.cancel));
-      await tester.drag(find.text(S.topToday), const Offset(0, -900));
+      await tap(tester, find.byKey(const ValueKey('bar3')));
+      await tester.drag(
+        find.byKey(const ValueKey('bar3')),
+        const Offset(0, -900),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);

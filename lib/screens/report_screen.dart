@@ -9,6 +9,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/week_chart.dart';
 import 'receipts_sheet.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
@@ -46,10 +47,13 @@ class ReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = store.report;
-    final low = [
+    // Те же правила, что в фильтре на «Товарах».
+    List<Product> matching(StockFilter filter) => [
       for (final p in store.products)
-        if (p.stock <= lowStockLimit) p,
+        if (filter.matches(p.stock)) p,
     ];
+    final low = matching(StockFilter.low);
+    final out = matching(StockFilter.out);
     return ScreenBody(
       title: S.report,
       onTitleLongPress: () => _reset(context),
@@ -76,6 +80,8 @@ class ReportScreen extends StatelessWidget {
             ],
           ),
         ),
+        _heading(S.week),
+        WeekChart(days: store.week),
         _heading(S.topToday),
         AppCard(
           child: Column(
@@ -86,20 +92,23 @@ class ReportScreen extends StatelessWidget {
             ],
           ),
         ),
-        if (low.isNotEmpty) ...[
-          _heading(S.lowStock),
-          AppCard(
-            child: Column(
-              children: [
-                for (final p in low)
-                  _row(p.name, S.pieces(p.stock), color: C.amber),
-              ],
-            ),
-          ),
-        ],
+        if (low.isNotEmpty) ..._stock(S.lowStock, low),
+        if (out.isNotEmpty) ..._stock(S.filterOut, out),
       ],
     );
   }
+
+  List<Widget> _stock(String title, List<Product> products) => [
+    _heading(title),
+    AppCard(
+      child: Column(
+        children: [
+          for (final p in products)
+            _row(p.name, S.pieces(p.stock), color: C.amber),
+        ],
+      ),
+    ),
+  ];
 
   Widget _heading(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
