@@ -12,11 +12,13 @@ class AmountSlider extends StatelessWidget {
     required this.tenge,
     required this.max,
     required this.onChanged,
+    required this.onDragging,
   });
 
   final int tenge;
   final int max; // весь долг
   final ValueChanged<int> onChanged;
+  final ValueChanged<bool> onDragging;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +29,8 @@ class AmountSlider extends StatelessWidget {
       max: max.toDouble(),
       semanticFormatterCallback: (value) => '${value.round()} ${S.tenge}',
       onChanged: (value) => onChanged(snapAmount(value, max)),
+      onChangeStart: (_) => onDragging(true),
+      onChangeEnd: (_) => onDragging(false),
     );
   }
 }

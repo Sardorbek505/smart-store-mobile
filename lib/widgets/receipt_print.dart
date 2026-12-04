@@ -144,7 +144,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
       child: Container(
         color: C.card,
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 28),
+        padding: const EdgeInsets.fromLTRB(18, 30, 18, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

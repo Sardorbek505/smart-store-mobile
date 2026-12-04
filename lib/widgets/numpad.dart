@@ -12,10 +12,12 @@ class AmountPad extends StatelessWidget {
     required this.tenge,
     required this.onChanged,
     this.tooMuch = false,
+    this.roll = true,
   });
 
   final int tenge;
   final bool tooMuch;
+  final bool roll; // крутить цифры при изменении
   final ValueChanged<int> onChanged;
 
   static const _limit = 100000000;
@@ -35,7 +37,7 @@ class AmountPad extends StatelessWidget {
         BigAmount(
           money(tenge * 100),
           color: tooMuch ? C.red : C.ink,
-          rolling: tenge * 100,
+          rolling: roll ? tenge * 100 : null,
         ),
         const SizedBox(height: 8),
         GridView.count(

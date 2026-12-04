@@ -180,7 +180,10 @@ void main() {
 
     // Палец по неделе.
     await open(Icons.bar_chart);
-    await tester.ensureVisible(find.byKey(const Key('chart')));
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('chart'))),
+      alignment: 0.6,
+    );
     await tester.pumpAndSettle();
     final chart = tester.getRect(find.byKey(const Key('chart')));
     debugPrint('chart $n');

@@ -74,6 +74,7 @@ class DebtsScreen extends StatelessWidget {
   Future<void> _openPayment(BuildContext context, Debtor d) {
     var amount = 0;
     var saving = false;
+    var dragging = false;
     return showAppSheet<void>(
       context,
       d.name,
@@ -122,8 +123,10 @@ class DebtsScreen extends StatelessWidget {
                 tenge: amount,
                 max: d.balance ~/ 100,
                 onChanged: (value) => setState(() => amount = value),
+                onDragging: (value) => setState(() => dragging = value),
               ),
               AmountPad(
+                roll: !dragging,
                 tenge: amount,
                 // Красным: набрано больше, чем человек должен.
                 tooMuch: amount * 100 > d.balance,
