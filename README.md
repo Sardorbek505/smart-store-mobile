@@ -1,17 +1,42 @@
-# smart_store_mobile
+# Smart Store (мобильный)
 
-A new Flutter project.
+Учёт для небольшого магазина инструментов: товары, продажа, сканер штрихкодов,
+долги клиентов и отчёт. Flutter, один код для Android и iOS. Работает без
+интернета, данные лежат в SQLite на телефоне.
 
-## Getting Started
+## Запуск
 
-This project is a starting point for a Flutter application.
+В Git Bash из этой папки:
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+. tool/env.sh && flutter run      # нужен телефон или эмулятор
+flutter test                      # тесты
+flutter build apk --release --split-per-abi
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Собрано на Flutter 3.50.1 (Dart 3.14). iOS собирается только на Mac.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Где что
+
+| Папка | Что внутри |
+| --- | --- |
+| `lib/data` | база, модели, вся работа с данными (`store.dart`) |
+| `lib/screens` | экраны и нижние шторки |
+| `lib/widgets` | свои элементы и анимации |
+| `lib/theme.dart` | цвета, шкала шрифта, скругления |
+| `lib/strings.dart` | все надписи |
+| `test` | тесты расчётов, базы и экранов |
+
+## Картинки без эмулятора
+
+```bash
+FLUTTER_ROOT=D:/flutter flutter test tool/shots_test.dart --update-goldens
+FLUTTER_ROOT=D:/flutter flutter test tool/motion_test.dart --update-goldens
+python tool/gif.py out.gif
+```
+
+## Чего пока нет
+
+Копии данных и синхронизации между телефонами, входа по паролю, казахского
+языка и тёмной темы. Сборка для Android подписана отладочным ключом: для
+Google Play нужен свой.
