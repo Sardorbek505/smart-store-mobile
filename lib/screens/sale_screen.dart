@@ -28,6 +28,7 @@ class SaleScreen extends StatefulWidget {
 class _SaleScreenState extends State<SaleScreen> {
   bool _onDebt = false;
   Debtor? _customer;
+  bool _swiped = false; // жест уже знают, подсказку убираем
 
   Future<void> _pay() async {
     var customer = _customer;
@@ -112,12 +113,14 @@ class _SaleScreenState extends State<SaleScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  S.swipeHint,
-                  textAlign: TextAlign.center,
-                  style: hintStyle,
-                ),
+                if (!_swiped) ...const [
+                  SizedBox(height: 8),
+                  Text(
+                    S.swipeHint,
+                    textAlign: TextAlign.center,
+                    style: hintStyle,
+                  ),
+                ],
               ],
             ),
           ),
@@ -187,6 +190,7 @@ class _SaleScreenState extends State<SaleScreen> {
   /// Строку смахнули влево: товар убран, но это можно вернуть.
   void _remove(CartLine line) {
     widget.store.setQty(line.product, 0);
+    setState(() => _swiped = true);
     toast(
       context,
       S.removedFromCart,

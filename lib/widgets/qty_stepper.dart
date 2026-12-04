@@ -33,7 +33,7 @@ class QtyStepper extends StatelessWidget {
             borderRadius: BorderRadius.circular(radiusS),
             onTap: onType,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,

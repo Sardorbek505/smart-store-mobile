@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_store_mobile/data/search.dart';
 import 'package:smart_store_mobile/data/contact.dart';
 import 'package:smart_store_mobile/data/quick_cash.dart';
 import 'package:smart_store_mobile/data/database.dart';
@@ -254,6 +255,18 @@ void main() {
     expect(snapAmount(86400, 86400), 86400);
     expect(snapAmount(260, 1450), 300);
     expect(snapAmount(40, 40), 40);
+  });
+
+  test('поиск: слова в любом порядке, «ё» как «е»', () async {
+    final store = await demoStore();
+    List<String> find(String q) => [
+      for (final p in store.products)
+        if (matchesQuery(p, q)) p.name,
+    ];
+    expect(find('125 болгарка'), hasLength(1));
+    expect(find('шуруповерт'), find('шуруповёрт'));
+    expect(find('шуруповерт'), isNotEmpty);
+    expect(find('такого нет'), isEmpty);
   });
 
   test('камера не добавляет один код дважды подряд', () {

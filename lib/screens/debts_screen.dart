@@ -20,16 +20,32 @@ class DebtsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final now = store.now;
     final owing = [
       for (final d in store.debtors)
         if (d.balance > 0) d,
     ];
+    // Кому пора напомнить — наверху, дальше по размеру долга.
+    int late(Debtor d) => d.isOverdue(now) ? 1 : 0;
+    owing.sort((a, b) {
+      final byLate = late(b) - late(a);
+      return byLate != 0 ? byLate : b.balance.compareTo(a.balance);
+    });
     final total = owing.fold(0, (sum, d) => sum + d.balance);
+    final overdue = owing.fold(0, (sum, d) => sum + late(d) * d.balance);
     return ScreenBody(
       title: S.debts,
       children: [
-        const Center(child: Text(S.allDebts, style: hintStyle)),
-        BigAmount(money(total), rolling: total),
+        const Text(S.allDebts, style: hintStyle),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BigAmount(money(total), rolling: total),
+        ),
+        if (overdue > 0)
+          Text(
+            S.overdueTotal(money(overdue)),
+            style: hintStyle.copyWith(color: C.amber),
+          ),
         const SizedBox(height: 16),
         if (owing.isEmpty)
           const Center(child: Text(S.noDebts, style: hintStyle)),
@@ -119,14 +135,14 @@ class DebtsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              AmountSlider(
-                tenge: amount,
-                max: d.balance ~/ 100,
-                onChanged: (value) => setState(() => amount = value),
-                onDragging: (value) => setState(() => dragging = value),
-              ),
               AmountPad(
                 roll: !dragging,
+                below: AmountSlider(
+                  tenge: amount,
+                  max: d.balance ~/ 100,
+                  onChanged: (value) => setState(() => amount = value),
+                  onDragging: (value) => setState(() => dragging = value),
+                ),
                 tenge: amount,
                 // Красным: набрано больше, чем человек должен.
                 tooMuch: amount * 100 > d.balance,
@@ -146,7 +162,14 @@ class DebtsScreen extends StatelessWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: valid ? pay : null,
-                      child: const Text(S.takePayment),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          valid
+                              ? S.takeSum(money(amount * 100))
+                              : S.takePayment,
+                        ),
+                      ),
                     ),
                   ),
                 ],

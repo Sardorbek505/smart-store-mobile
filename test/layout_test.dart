@@ -148,7 +148,10 @@ void main() {
       await tap(tester, find.byTooltip(S.cancel));
       await tap(tester, find.text(store.debtors.first.name));
       await tap(tester, find.text(S.allSum));
-      expect(find.text(S.takePayment), findsOneWidget);
+      expect(
+        find.text(S.takeSum(money(store.debtors.first.balance))),
+        findsOneWidget,
+      );
       await tap(tester, find.byTooltip(S.cancel));
 
       // Отчёт до самого низа.
@@ -433,6 +436,26 @@ void main() {
     expect(store.products.any((p) => p.id == product.id), isFalse);
     expect(find.text(product.name), findsNothing);
     expect(find.text(S.productDeleted), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('пустой поиск предлагает выход, «О приложении» открывается', (
+    tester,
+  ) async {
+    await open(tester, 1.3);
+    await tester.enterText(find.byType(TextField).first, '4600000000000');
+    await tester.pumpAndSettle();
+    expect(find.text(S.addThisCode), findsOneWidget);
+    await tap(tester, find.text(S.resetSearch));
+    expect(find.text(S.nothingFound), findsNothing);
+
+    await tester.tap(tab(Icons.bar_chart));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byTooltip(S.about));
+    expect(find.text(S.privacyText), findsOneWidget);
+    await tap(tester, find.text(S.demoData));
+    expect(find.text(S.resetTitle), findsOneWidget);
+    await tap(tester, find.text(S.cancel));
     expect(tester.takeException(), isNull);
   });
 

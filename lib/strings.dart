@@ -57,6 +57,23 @@ class S {
   static String debtSince(String date) => 'Долг с $date';
   static String debtLine(String sum) => 'Долг: $sum';
   static const takePayment = 'Принять';
+  static String takeSum(String sum) => 'Принять $sum';
+  static String overdueTotal(String sum) => 'Из них просрочено: $sum';
+  static const enterReceived = 'Выберите сумму или наберите её';
+  static const resetSearch = 'Сбросить поиск';
+  static const addThisCode = 'Добавить товар с этим кодом';
+  static const about = 'О приложении';
+  static const version = 'Smart Store, версия 1.7.0';
+  static const aboutText =
+      'Учёт для небольшого магазина: товары, продажи, долги и отчёт.';
+  static const privacyTitle = 'Ваши данные';
+  static const privacyText =
+      'Всё хранится только на этом телефоне и никуда не отправляется. '
+      'Камера нужна, чтобы читать штрихкоды, снимки не сохраняются. '
+      'Звонок и WhatsApp открываются только по вашему нажатию.';
+  static const demoData = 'Вернуть демо-данные';
+  static const startFailed = 'Не получилось открыть базу данных';
+  static const retry = 'Попробовать ещё раз';
   static const allSum = 'Вся сумма';
   static const paymentDone = 'Оплата принята';
   static const tenge = 'тенге';

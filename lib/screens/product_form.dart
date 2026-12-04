@@ -94,6 +94,7 @@ class _NewProductFormState extends State<_NewProductForm> {
         TextField(
           controller: _name,
           textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
           decoration: const InputDecoration(labelText: S.name),
         ),
         gap,
@@ -211,6 +212,7 @@ class _EditProductFormState extends State<_EditProductForm> {
         TextField(
           controller: _name,
           textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
           decoration: const InputDecoration(labelText: S.name),
         ),
         gap,

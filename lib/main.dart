@@ -3,13 +3,48 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/store.dart';
 import 'screens/home_screen.dart';
+import 'strings.dart';
 import 'theme.dart';
 import 'widgets/intro.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final store = await Store.open();
-  runApp(SmartStoreApp(store: store));
+  await _start();
+}
+
+Future<void> _start() async {
+  try {
+    runApp(SmartStoreApp(store: await Store.open()));
+  } catch (error, stack) {
+    debugPrint('$error\n$stack');
+    runApp(const _StartFailed(retry: _start));
+  }
+}
+
+class _StartFailed extends StatelessWidget {
+  const _StartFailed({required this.retry});
+
+  final Future<void> Function() retry;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(S.startFailed, style: itemStyle),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: retry, child: const Text(S.retry)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class SmartStoreApp extends StatelessWidget {

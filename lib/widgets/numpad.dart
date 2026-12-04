@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
@@ -13,11 +14,13 @@ class AmountPad extends StatelessWidget {
     required this.onChanged,
     this.tooMuch = false,
     this.roll = true,
+    this.below,
   });
 
   final int tenge;
   final bool tooMuch;
   final bool roll; // крутить цифры при изменении
+  final Widget? below; // например ползунок под суммой
   final ValueChanged<int> onChanged;
 
   static const _limit = 100000000;
@@ -27,7 +30,9 @@ class AmountPad extends StatelessWidget {
 
   void _press(String key) {
     final next = key == '<' ? tenge ~/ 10 : int.parse('$tenge$key');
-    if (next < _limit) onChanged(next);
+    if (next >= _limit) return;
+    HapticFeedback.selectionClick();
+    onChanged(next);
   }
 
   @override
@@ -39,6 +44,7 @@ class AmountPad extends StatelessWidget {
           color: tooMuch ? C.red : C.ink,
           rolling: roll ? tenge * 100 : null,
         ),
+        ?below,
         const SizedBox(height: 8),
         GridView.count(
           crossAxisCount: 3,

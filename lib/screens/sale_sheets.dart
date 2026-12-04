@@ -32,12 +32,15 @@ Future<void> showChangeSheet(BuildContext context, int total) {
               onChanged: (value) => setState(() => received = value),
             ),
             const SizedBox(height: 8),
-            Text(
-              diff >= 0
-                  ? '${S.change}: ${money(diff)}'
-                  : '${S.notEnough}: ${money(-diff)}',
-              style: headStyle.copyWith(color: diff >= 0 ? C.green : C.amber),
-            ),
+            if (received == 0)
+              const Text(S.enterReceived, style: hintStyle)
+            else
+              Text(
+                diff >= 0
+                    ? '${S.change}: ${money(diff)}'
+                    : '${S.notEnough}: ${money(-diff)}',
+                style: headStyle.copyWith(color: diff >= 0 ? C.green : C.amber),
+              ),
           ],
         );
       },
@@ -141,6 +144,8 @@ class _CustomerPickerState extends State<_CustomerPicker> {
         const SizedBox(height: 8),
         TextField(
           controller: _name,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
           decoration: const InputDecoration(labelText: S.customerName),
         ),
         const SizedBox(height: 10),

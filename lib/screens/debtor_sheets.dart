@@ -115,6 +115,8 @@ class _CustomerFormState extends State<_CustomerForm> {
       children: [
         TextField(
           controller: _name,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
           decoration: const InputDecoration(labelText: S.customerName),
         ),
         const SizedBox(height: 10),

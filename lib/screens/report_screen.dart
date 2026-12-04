@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/sales_chart.dart';
+import 'about_sheet.dart';
 import 'receipts_sheet.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
@@ -20,28 +21,11 @@ class ReportScreen extends StatelessWidget {
   final Store store;
   final bool visible;
 
-  /// Спрятано под долгим нажатием на заголовок: нужно перед защитой.
+  /// Быстрый путь перед защитой: долгое нажатие на заголовок.
   Future<void> _reset(BuildContext context) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text(S.resetTitle),
-        content: const Text(S.resetText),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text(S.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text(S.reset),
-          ),
-        ],
-      ),
-    );
-    if (yes != true) return;
-    await store.resetDemo();
-    if (context.mounted) toast(context, S.resetDone);
+    if (await resetDemoData(context, store) && context.mounted) {
+      toast(context, S.resetDone);
+    }
   }
 
   @override
@@ -57,6 +41,11 @@ class ReportScreen extends StatelessWidget {
     return ScreenBody(
       title: S.report,
       onTitleLongPress: () => _reset(context),
+      action: IconButton(
+        tooltip: S.about,
+        onPressed: () => showAboutSheet(context, store),
+        icon: const Icon(Icons.info_outline),
+      ),
       children: [
         _RevenueCard(revenue: r.revenue, visible: visible),
         const SizedBox(height: 8),
@@ -167,11 +156,11 @@ class _RevenueCardState extends State<_RevenueCard> {
   Widget build(BuildContext context) {
     if (widget.visible) _seen = _share;
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
       child: Column(
         children: [
           SizedBox(
-            height: 150,
+            height: 124,
             width: double.infinity,
             child: TweenAnimationBuilder<double>(
               // Первый показ без разгона от нуля: начало равно концу.

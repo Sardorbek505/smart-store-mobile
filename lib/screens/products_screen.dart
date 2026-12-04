@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../data/search.dart';
 import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
@@ -45,12 +47,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   List<Product> get _found {
-    final q = _query.trim().toLowerCase();
+    final q = _query.trim();
     return [
       for (final p in widget.store.products)
-        if (_filter.matches(p.stock) &&
-            (p.name.toLowerCase().contains(q) || p.barcode.contains(q)))
-          p,
+        if (_filter.matches(p.stock) && matchesQuery(p, q)) p,
     ];
   }
 
@@ -58,8 +58,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final first = widget.store.qtyInCart(product.id) == 0 && delta > 0;
     if (!widget.store.changeQty(product, delta)) {
       toast(context, S.noStock);
-    } else if (first) {
-      widget.onAdded(button, product.name);
+    } else {
+      HapticFeedback.lightImpact();
+      if (first) widget.onAdded(button, product.name);
     }
   }
 
@@ -106,11 +107,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           const SizedBox(height: 8),
           _filters(),
           const SizedBox(height: 8),
-          if (found.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: Text(S.nothingFound, style: hintStyle)),
-            ),
+          if (found.isEmpty) _nothing(),
           for (final product in found)
             Leaving(
               key: ValueKey(product.id),
@@ -123,6 +120,37 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ],
       ),
     );
+  }
+
+  /// Пустой результат — не тупик: сбросить поиск или завести товар.
+  Widget _nothing() {
+    final code = _query.trim();
+    final isCode = RegExp(r'^\d{8,14}$').hasMatch(code);
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          const Text(S.nothingFound, style: hintStyle),
+          const SizedBox(height: 8),
+          if (isCode)
+            FilledButton(
+              onPressed: () =>
+                  showProductForm(context, widget.store, barcode: code),
+              child: const Text(S.addThisCode, textAlign: TextAlign.center),
+            ),
+          if (_query.isNotEmpty || _filter != StockFilter.all)
+            TextButton(onPressed: _reset, child: const Text(S.resetSearch)),
+        ],
+      ),
+    );
+  }
+
+  void _reset() {
+    _search.clear();
+    setState(() {
+      _query = '';
+      _filter = StockFilter.all;
+    });
   }
 
   Widget _filters() {
