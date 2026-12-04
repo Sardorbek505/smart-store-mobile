@@ -11,3 +11,10 @@ List<int> quickCash(int totalTiyn) {
     roundUp(20000),
   }.take(4).toList();
 }
+
+/// Ползунок ходит круглыми суммами, а в конце даёт ровно весь долг.
+int snapAmount(double value, int max) {
+  final step = max > 20000 ? 500 : 100;
+  if (value >= max - step / 2) return max;
+  return (value / step).round() * step;
+}

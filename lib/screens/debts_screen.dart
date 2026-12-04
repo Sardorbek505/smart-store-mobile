@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/amount_slider.dart';
 import '../widgets/common.dart';
 import '../widgets/numpad.dart';
 import 'debtor_sheets.dart';
@@ -117,6 +118,11 @@ class DebtsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
+              AmountSlider(
+                tenge: amount,
+                max: d.balance ~/ 100,
+                onChanged: (value) => setState(() => amount = value),
+              ),
               AmountPad(
                 tenge: amount,
                 // Красным: набрано больше, чем человек должен.

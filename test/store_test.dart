@@ -247,6 +247,15 @@ void main() {
     expect(older.where((d) => d.total > 0).length, greaterThan(10));
   });
 
+  test('ползунок долга: круглые суммы, в конце ровно весь долг', () {
+    expect(snapAmount(0, 86400), 0);
+    expect(snapAmount(10240, 86400), 10000);
+    expect(snapAmount(86300, 86400), 86400);
+    expect(snapAmount(86400, 86400), 86400);
+    expect(snapAmount(260, 1450), 300);
+    expect(snapAmount(40, 40), 40);
+  });
+
   test('камера не добавляет один код дважды подряд', () {
     final gate = ScanGate();
     expect(gate.accept('1', now), isTrue);

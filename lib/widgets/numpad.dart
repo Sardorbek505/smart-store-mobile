@@ -32,7 +32,11 @@ class AmountPad extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        BigAmount(money(tenge * 100), color: tooMuch ? C.red : C.ink),
+        BigAmount(
+          money(tenge * 100),
+          color: tooMuch ? C.red : C.ink,
+          rolling: tenge * 100,
+        ),
         const SizedBox(height: 8),
         GridView.count(
           crossAxisCount: 3,

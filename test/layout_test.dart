@@ -370,6 +370,30 @@ void main() {
     }),
   );
 
+  testWidgets('ползунок набирает долг, лишнее с клавиатуры не роняет', (
+    tester,
+  ) async {
+    final store = await open(tester, 1.3);
+    final debtor = store.debtors.firstWhere((d) => d.balance > 0);
+    await tester.tap(tab(Icons.people_outline));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text(debtor.name));
+
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Slider), const Offset(600, 0));
+    await tester.pumpAndSettle();
+    expect(rolled(debtor.balance), findsOneWidget);
+
+    // Ещё два нуля: больше долга. Ползунок остаётся в конце.
+    await tap(tester, find.text('00'));
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).value,
+      debtor.balance / 100,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));

@@ -59,6 +59,7 @@ class S {
   static const takePayment = 'Принять';
   static const allSum = 'Вся сумма';
   static const paymentDone = 'Оплата принята';
+  static const tenge = 'тенге';
 
   static const revenue = 'Выручка сегодня';
   static String ofPlan(int percent, String plan) => '$percent% от плана $plan';
