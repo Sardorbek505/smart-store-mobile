@@ -74,19 +74,11 @@ class ScreenTitle extends StatelessWidget {
   }
 }
 
-/// Заголовок экрана и прокручиваемый список под ним.
+/// Прокручиваемое содержимое вкладки. Названия сверху нет: где ты, видно
+/// по нижней панели.
 class ScreenBody extends StatelessWidget {
-  const ScreenBody({
-    super.key,
-    required this.title,
-    required this.children,
-    this.action,
-    this.onTitleLongPress,
-  });
+  const ScreenBody({super.key, required this.children});
 
-  final String title;
-  final Widget? action;
-  final VoidCallback? onTitleLongPress;
   final List<Widget> children;
 
   @override
@@ -95,11 +87,7 @@ class ScreenBody extends StatelessWidget {
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          ScreenTitle(title, action: action, onLongPress: onTitleLongPress),
-          const SizedBox(height: 12),
-          ...children,
-        ],
+        children: children,
       ),
     );
   }

@@ -94,13 +94,9 @@ class _SaleScreenState extends State<SaleScreen> {
     return SafeArea(
       child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: ScreenTitle(S.sale),
-          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               children: [
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: 4),
@@ -256,7 +252,6 @@ class _EmptyCart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenBody(
-      title: S.sale,
       children: [
         const Text(S.emptyCart, style: itemStyle),
         const SizedBox(height: 4),

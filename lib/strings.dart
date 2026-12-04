@@ -63,7 +63,7 @@ class S {
   static const resetSearch = 'Сбросить поиск';
   static const addThisCode = 'Добавить товар с этим кодом';
   static const about = 'О приложении';
-  static const version = 'Smart Store, версия 1.7.0';
+  static const version = 'Smart Store, версия 1.7.1';
   static const aboutText =
       'Учёт для небольшого магазина: товары, продажи, долги и отчёт.';
   static const privacyTitle = 'Ваши данные';

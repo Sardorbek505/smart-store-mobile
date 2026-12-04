@@ -21,7 +21,7 @@ class ReportScreen extends StatelessWidget {
   final Store store;
   final bool visible;
 
-  /// Быстрый путь перед защитой: долгое нажатие на заголовок.
+  /// Быстрый путь перед защитой: долгое нажатие на карточку выручки.
   Future<void> _reset(BuildContext context) async {
     if (await resetDemoData(context, store) && context.mounted) {
       toast(context, S.resetDone);
@@ -39,15 +39,24 @@ class ReportScreen extends StatelessWidget {
     final low = matching(StockFilter.low);
     final out = matching(StockFilter.out);
     return ScreenBody(
-      title: S.report,
-      onTitleLongPress: () => _reset(context),
-      action: IconButton(
-        tooltip: S.about,
-        onPressed: () => showAboutSheet(context, store),
-        icon: const Icon(Icons.info_outline),
-      ),
       children: [
-        _RevenueCard(revenue: r.revenue, visible: visible),
+        Stack(
+          children: [
+            GestureDetector(
+              onLongPress: () => _reset(context),
+              child: _RevenueCard(revenue: r.revenue, visible: visible),
+            ),
+            Positioned(
+              top: 4,
+              right: 4,
+              child: IconButton(
+                tooltip: S.about,
+                onPressed: () => showAboutSheet(context, store),
+                icon: const Icon(Icons.info_outline, color: C.muted),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         AppCard(
           child: Column(

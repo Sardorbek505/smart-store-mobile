@@ -81,28 +81,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return PullToSearch(
       onSearch: _searchFocus.requestFocus,
       child: ScreenBody(
-        title: S.products,
-        action: IconButton.filledTonal(
-          tooltip: S.newProduct,
-          onPressed: () => showProductForm(context, widget.store),
-          icon: const Icon(Icons.add),
-        ),
         children: [
-          TextField(
-            controller: _search,
-            focusNode: _searchFocus,
-            onChanged: (value) => setState(() => _query = value),
-            decoration: InputDecoration(
-              hintText: S.search,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: S.clear,
-                      icon: const Icon(Icons.close),
-                      onPressed: _clear,
-                    ),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _search,
+                  focusNode: _searchFocus,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: S.search,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: S.clear,
+                            icon: const Icon(Icons.close),
+                            onPressed: _clear,
+                          ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                tooltip: S.newProduct,
+                onPressed: () => showProductForm(context, widget.store),
+                style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
+                icon: const Icon(Icons.add),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           _filters(),

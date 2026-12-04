@@ -34,7 +34,6 @@ class DebtsScreen extends StatelessWidget {
     final total = owing.fold(0, (sum, d) => sum + d.balance);
     final overdue = owing.fold(0, (sum, d) => sum + late(d) * d.balance);
     return ScreenBody(
-      title: S.debts,
       children: [
         const Text(S.allDebts, style: hintStyle),
         Align(
