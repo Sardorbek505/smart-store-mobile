@@ -150,8 +150,11 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
           children: [
             Center(
               child: CustomPaint(
-                size: const Size.square(56),
-                painter: _Check(_part(0.38, 0.56)),
+                foregroundPainter: _Burst(_part(0.50, 0.68, Curves.linear)),
+                child: CustomPaint(
+                  size: const Size.square(56),
+                  painter: _Check(_part(0.38, 0.56)),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -240,4 +243,34 @@ class _Check extends CustomPainter {
 
   @override
   bool shouldRepaint(_Check old) => old.progress != progress;
+}
+
+/// Короткая вспышка точек вокруг галочки: оплата прошла.
+class _Burst extends CustomPainter {
+  const _Burst(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0 || progress >= 1) return;
+    const count = 10;
+    final center = size.center(Offset.zero);
+    final out = Curves.easeOutCubic.transform(progress);
+    for (var i = 0; i < count; i++) {
+      final angle = 2 * math.pi * i / count + 0.3;
+      // Через одну: дальше и крупнее, ближе и мельче.
+      final far = i.isEven;
+      final distance = size.width / 2 + 4 + (far ? 26 : 16) * out;
+      canvas.drawCircle(
+        center + Offset(math.cos(angle), math.sin(angle)) * distance,
+        (far ? 4.0 : 3.0) * (1 - 0.6 * progress),
+        Paint()
+          ..color = (far ? C.green : C.blue).withValues(alpha: 1 - progress),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Burst old) => old.progress != progress;
 }

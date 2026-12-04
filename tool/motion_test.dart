@@ -142,6 +142,86 @@ void main() {
     }
     await pull.up();
     await record(10);
+
+    // Ниже — вторая пачка, у каждой части своя отметка в консоли.
+    final messenger = tester.state<ScaffoldMessengerState>(
+      find.byType(ScaffoldMessenger),
+    );
+    Future<void> open(IconData icon) async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tap(find.byIcon(icon).last);
+      await tester.pumpAndSettle();
+      messenger.removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> drag(Offset from, Offset by, int steps) async {
+      final finger = await tester.startGesture(from);
+      for (var i = 0; i < steps; i++) {
+        await finger.moveBy(by / steps.toDouble());
+        await record(1);
+      }
+      await finger.up();
+    }
+
+    // Смахнуть строку корзины.
+    await open(Icons.inventory_2_outlined);
+    await tap(find.byTooltip(S.toCart));
+    await tester.pumpAndSettle();
+    await open(Icons.shopping_bag_outlined);
+    debugPrint('swipe $n');
+    await record(4);
+    await drag(
+      tester.getCenter(find.byType(Dismissible).first),
+      const Offset(-300, 0),
+      8,
+    );
+    await record(12);
+
+    // Палец по неделе.
+    await open(Icons.bar_chart);
+    await tester.ensureVisible(find.byKey(const Key('chart')));
+    await tester.pumpAndSettle();
+    final chart = tester.getRect(find.byKey(const Key('chart')));
+    debugPrint('chart $n');
+    await drag(
+      chart.centerRight - const Offset(8, 0),
+      Offset(-chart.width + 20, 0),
+      18,
+    );
+    await record(8);
+
+    // Ползунок долга.
+    await open(Icons.people_outline);
+    await tap(find.text(store.debtors.firstWhere((d) => d.balance > 0).name));
+    await tester.pumpAndSettle();
+    final slider = tester.getRect(find.byType(Slider));
+    debugPrint('slider $n');
+    await drag(
+      slider.centerLeft + const Offset(24, 0),
+      Offset(slider.width * 0.6, 0),
+      14,
+    );
+    await record(8);
+    await tap(find.byTooltip(S.cancel));
+    await tester.pumpAndSettle();
+
+    // Удаление товара.
+    await open(Icons.inventory_2_outlined);
+    await tap(find.text(store.products[1].name));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(S.deleteProduct));
+    await tester.pumpAndSettle();
+    await tap(find.text(S.deleteProduct));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.delete).last);
+    debugPrint('delete $n');
+    for (var i = 0; i < 18; i++) {
+      await record(1);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
     debugDisableShadows = true;
   });
 }
