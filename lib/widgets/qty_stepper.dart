@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../strings.dart';
 import '../theme.dart';
+import 'motion.dart';
 
 /// «− 3 +»: сколько штук в корзине.
 class QtyStepper extends StatelessWidget {
@@ -22,7 +23,14 @@ class QtyStepper extends StatelessWidget {
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 22),
-          child: Text('$qty', textAlign: TextAlign.center, style: itemStyle),
+          child: Swap(
+            child: Text(
+              '$qty',
+              key: ValueKey(qty),
+              textAlign: TextAlign.center,
+              style: itemStyle,
+            ),
+          ),
         ),
         IconButton(
           tooltip: S.addOne,
@@ -49,19 +57,30 @@ class CartControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (qty == 0) {
-      return IconButton.filledTonal(
-        tooltip: S.toCart,
-        onPressed: enabled ? () => onChange(1) : null,
-        icon: const Icon(Icons.add_shopping_cart),
-      );
-    }
-    return DecoratedBox(
-      decoration: const ShapeDecoration(
-        color: C.blueSoft,
-        shape: StadiumBorder(),
+    return AnimatedSize(
+      duration: motionOf(context),
+      curve: motionCurve,
+      alignment: Alignment.centerRight,
+      child: Swap(
+        alignment: Alignment.centerRight,
+        child: qty == 0 ? _button() : _counter(),
       ),
-      child: QtyStepper(qty: qty, onChange: onChange),
     );
   }
+
+  Widget _button() => IconButton.filledTonal(
+    key: const ValueKey('button'),
+    tooltip: S.toCart,
+    onPressed: enabled ? () => onChange(1) : null,
+    icon: const Icon(Icons.add_shopping_cart),
+  );
+
+  Widget _counter() => DecoratedBox(
+    key: const ValueKey('counter'),
+    decoration: const ShapeDecoration(
+      color: C.blueSoft,
+      shape: StadiumBorder(),
+    ),
+    child: QtyStepper(qty: qty, onChange: onChange),
+  );
 }

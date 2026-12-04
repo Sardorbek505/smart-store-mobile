@@ -22,24 +22,9 @@ Future<void> showChangeSheet(BuildContext context, int total) {
           children: [
             Text('${S.total}: ${money(total)}', style: hintStyle),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final (i, sum) in quickCash(total).indexed)
-                  ActionChip(
-                    label: Text(i == 0 ? S.exactCash : groupDigits(sum)),
-                    shape: const StadiumBorder(),
-                    side: BorderSide.none,
-                    backgroundColor: C.blueSoft,
-                    labelStyle: const TextStyle(
-                      fontFamily: fontName,
-                      fontWeight: FontWeight.w600,
-                      color: C.blue,
-                    ),
-                    onPressed: () => setState(() => received = sum),
-                  ),
-              ],
+            _QuickCash(
+              total: total,
+              onPick: (sum) => setState(() => received = sum),
             ),
             const SizedBox(height: 8),
             AmountPad(
@@ -61,6 +46,41 @@ Future<void> showChangeSheet(BuildContext context, int total) {
       },
     ),
   );
+}
+
+/// Сумма одним касанием: без сдачи или круглой купюрой.
+class _QuickCash extends StatelessWidget {
+  const _QuickCash({required this.total, required this.onPick});
+
+  final int total;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        children: [
+          for (final (i, sum) in quickCash(total).indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: ActionChip(
+                label: Text(i == 0 ? S.exactCash : groupDigits(sum)),
+                shape: const StadiumBorder(),
+                side: BorderSide.none,
+                backgroundColor: C.blueSoft,
+                labelStyle: const TextStyle(
+                  fontFamily: fontName,
+                  fontWeight: FontWeight.w600,
+                  color: C.blue,
+                ),
+                onPressed: () => onPick(sum),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Выбор клиента для продажи в долг. Возвращает null, если закрыли.

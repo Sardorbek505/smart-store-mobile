@@ -65,9 +65,19 @@ Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
   final dina = await customer('Дина Ахметова', '+7 702 000 33 44');
   final ruslan = await customer('Руслан, стройбригада', '+7 705 000 55 66');
 
+  final midnight = DateTime(now.year, now.month, now.day);
+  var todaySales = 4; // чем раньше записан чек, тем он старше
+
+  /// Время учебного чека: сегодняшние идут с разницей в 17 минут.
+  DateTime when(int daysAgo) {
+    if (daysAgo > 0) return now.subtract(Duration(days: daysAgo));
+    final at = now.subtract(Duration(minutes: 17 * todaySales--));
+    return at.isBefore(midnight) ? midnight : at;
+  }
+
   Future<void> sale(int daysAgo, int productId, int qty, [int? debtor]) async {
     final price = products[productId - 1].$3;
-    final at = now.subtract(Duration(days: daysAgo));
+    final at = when(daysAgo);
     final saleId = await db.insert('sales', {
       'created_at': at.millisecondsSinceEpoch,
       'total': price * qty,

@@ -7,7 +7,9 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import '../widgets/qty_stepper.dart';
+import '../widgets/receipt_print.dart';
 import '../widgets/slide_to_pay.dart';
 import 'sale_sheets.dart';
 
@@ -32,6 +34,8 @@ class _SaleScreenState extends State<SaleScreen> {
       customer = await pickCustomer(context, widget.store);
       if (customer == null) return;
     }
+    final lines = widget.store.cart;
+    final total = widget.store.cartTotal;
     final int saleId;
     try {
       saleId = await widget.store.checkout(
@@ -42,6 +46,12 @@ class _SaleScreenState extends State<SaleScreen> {
       return;
     }
     if (!mounted) return;
+    showPrintedReceipt(
+      context,
+      title: _onDebt ? S.debtDone : S.saleDone,
+      lines: lines,
+      total: total,
+    );
     toast(
       context,
       _onDebt ? S.debtDone : S.saleDone,
@@ -87,8 +97,13 @@ class _SaleScreenState extends State<SaleScreen> {
               children: [
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [for (final line in lines) _line(line)],
+                  child: AnimatedSize(
+                    duration: motionOf(context),
+                    curve: motionCurve,
+                    alignment: Alignment.topCenter,
+                    child: Column(
+                      children: [for (final line in lines) _line(line)],
+                    ),
                   ),
                 ),
               ],
@@ -116,7 +131,14 @@ class _SaleScreenState extends State<SaleScreen> {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: BigAmount(money(total), fontSize: 32),
+                    child: Swap(
+                      alignment: Alignment.centerRight,
+                      child: BigAmount(
+                        money(total),
+                        key: ValueKey(total),
+                        fontSize: 32,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -155,6 +177,7 @@ class _SaleScreenState extends State<SaleScreen> {
 
   Widget _line(CartLine line) {
     return Padding(
+      key: ValueKey(line.product.id),
       padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
       child: Row(
         children: [
@@ -242,7 +265,7 @@ class _EmptyCart extends StatelessWidget {
   }
 }
 
-/// Переключатель «Наличные / В долг».
+/// Переключатель «Наличные / В долг»: синяя таблетка переезжает.
 class _PaymentSwitch extends StatelessWidget {
   const _PaymentSwitch({required this.onDebt, required this.onChanged});
 
@@ -257,7 +280,28 @@ class _PaymentSwitch extends StatelessWidget {
         color: C.bg,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: Row(children: [_option(S.cash, false), _option(S.onDebt, true)]),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: motionOf(context),
+              curve: motionCurve,
+              alignment: onDebt ? Alignment.centerRight : Alignment.centerLeft,
+              child: const FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: C.blue,
+                    shape: StadiumBorder(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(children: [_option(S.cash, false), _option(S.onDebt, true)]),
+        ],
+      ),
     );
   }
 
@@ -268,8 +312,7 @@ class _PaymentSwitch extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? C.blue : Colors.transparent,
-          shape: const StadiumBorder(),
+          type: MaterialType.transparency,
           child: InkWell(
             customBorder: const StadiumBorder(),
             onTap: () => onChanged(value),

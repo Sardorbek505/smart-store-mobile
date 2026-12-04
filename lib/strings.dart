@@ -72,6 +72,7 @@ class S {
   static const reset = 'Вернуть';
   static const resetDone = 'Демо-данные восстановлены';
 
+  static String andMore(int count) => 'и ещё позиций: $count';
   static const popular = 'Ходовые товары';
   static const scanButton = 'Сканировать';
   static const exactCash = 'Без сдачи';

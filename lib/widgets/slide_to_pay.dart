@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'motion.dart';
 
 /// Кнопка «проведи, чтобы подтвердить»: случайным касанием не оплатить.
 class SlideToPay extends StatefulWidget {
@@ -16,13 +18,14 @@ class SlideToPay extends StatefulWidget {
 class _SlideToPayState extends State<SlideToPay> {
   static const _height = 64.0;
   static const _knob = 56.0;
+  static const _enough = 0.85;
 
   double _position = 0; // 0 — слева, 1 — доведён до конца
   bool _dragging = false;
   bool _busy = false;
 
   Future<void> _release() async {
-    if (_position < 0.85) {
+    if (_position < _enough) {
       setState(() {
         _dragging = false;
         _position = 0;
@@ -63,9 +66,14 @@ class _SlideToPayState extends State<SlideToPay> {
           child: GestureDetector(
             onHorizontalDragUpdate: (d) {
               if (_busy) return;
+              final next = (_position + d.delta.dx / track).clamp(0.0, 1.0);
+              // Щелчок: можно отпускать.
+              if (_position < _enough && next >= _enough) {
+                HapticFeedback.selectionClick();
+              }
               setState(() {
                 _dragging = true;
-                _position = (_position + d.delta.dx / track).clamp(0.0, 1.0);
+                _position = next;
               });
             },
             onHorizontalDragEnd: (_) => _release(),
@@ -77,6 +85,20 @@ class _SlideToPayState extends State<SlideToPay> {
               ),
               child: Stack(
                 children: [
+                  AnimatedPositioned(
+                    duration: Duration(milliseconds: _dragging ? 0 : 220),
+                    curve: motionCurve,
+                    left: 4,
+                    top: 4,
+                    width: _knob + _position * track,
+                    height: _knob,
+                    child: const DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: Color(0x33000000),
+                        shape: StadiumBorder(),
+                      ),
+                    ),
+                  ),
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.only(left: _knob),
@@ -105,9 +127,14 @@ class _SlideToPayState extends State<SlideToPay> {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        _busy ? Icons.check : Icons.arrow_forward,
-                        color: C.green,
+                      child: Swap(
+                        child: Icon(
+                          _position >= _enough
+                              ? Icons.check
+                              : Icons.arrow_forward,
+                          key: ValueKey(_position >= _enough),
+                          color: C.green,
+                        ),
                       ),
                     ),
                   ),

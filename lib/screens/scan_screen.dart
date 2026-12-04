@@ -9,6 +9,7 @@ import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import 'scan_result.dart';
 
 /// Камера сверху, под ней результат. Найденный товар сразу идёт в корзину.
@@ -28,6 +29,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final _gate = ScanGate();
   String _code = '';
   bool _added = false;
+  int _hits = 0; // сколько раз товар пойман: рамка отзывается на каждый
 
   @override
   void initState() {
@@ -60,6 +62,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     setState(() {
       _code = code;
       _added = added;
+      if (added) _hits++;
     });
   }
 
@@ -155,7 +158,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           child: MobileScanner(
             controller: _camera,
             onDetect: _onDetect,
-            overlayBuilder: (context, constraints) => const _Aim(),
+            overlayBuilder: (context, constraints) => _Aim(hits: _hits),
             errorBuilder: (context, error) => const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
@@ -190,21 +193,34 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   }
 }
 
-/// Рамка прицела: куда подносить штрихкод.
+/// Рамка прицела: куда подносить штрихкод. Поймав товар,
+/// на миг сжимается и заливается синим.
 class _Aim extends StatelessWidget {
-  const _Aim();
+  const _Aim({required this.hits});
+
+  final int hits;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          width: 240,
-          height: 120,
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.white, width: 2),
-            borderRadius: BorderRadius.circular(radiusS),
+        TweenAnimationBuilder<double>(
+          key: ValueKey(hits),
+          tween: Tween(begin: hits == 0 ? 0 : 1, end: 0),
+          duration: motionOf(context, const Duration(milliseconds: 450)),
+          curve: Curves.easeOut,
+          builder: (context, flash, _) => Transform.scale(
+            scale: 1 - 0.06 * flash,
+            child: Container(
+              width: 240,
+              height: 120,
+              decoration: BoxDecoration(
+                color: C.blue.withValues(alpha: 0.45 * flash),
+                border: Border.all(color: Colors.white, width: 2 + 2 * flash),
+                borderRadius: BorderRadius.circular(radiusS),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 12),

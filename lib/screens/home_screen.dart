@@ -4,6 +4,7 @@ import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/barcode_icon.dart';
+import '../widgets/motion.dart';
 import 'debts_screen.dart';
 import 'products_screen.dart';
 import 'report_screen.dart';
@@ -73,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ProductsScreen(store: store),
               SaleScreen(store: store, onScan: _scan),
               DebtsScreen(store: store),
-              ReportScreen(store: store),
+              ReportScreen(store: store, visible: _tab == 3),
             ],
           ),
           bottomNavigationBar: keyboardOpen ? null : _navBar(store.cartCount),
@@ -131,11 +132,14 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Badge(
-              isLabelVisible: badge > 0,
-              backgroundColor: C.blue,
-              label: Text('$badge'),
-              child: Icon(icon, color: color),
+            Bump(
+              value: badge,
+              child: Badge(
+                isLabelVisible: badge > 0,
+                backgroundColor: C.blue,
+                label: Text('$badge'),
+                child: Icon(icon, color: color),
+              ),
             ),
             const SizedBox(height: 4),
             Text(

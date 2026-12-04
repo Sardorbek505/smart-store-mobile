@@ -8,14 +8,16 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/motion.dart';
 import 'receipts_sheet.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
 
 class ReportScreen extends StatelessWidget {
-  const ReportScreen({super.key, required this.store});
+  const ReportScreen({super.key, required this.store, required this.visible});
 
   final Store store;
+  final bool visible;
 
   /// Спрятано под долгим нажатием на заголовок: нужно перед защитой.
   Future<void> _reset(BuildContext context) async {
@@ -52,7 +54,7 @@ class ReportScreen extends StatelessWidget {
       title: S.report,
       onTitleLongPress: () => _reset(context),
       children: [
-        _RevenueCard(revenue: r.revenue),
+        _RevenueCard(revenue: r.revenue, visible: visible),
         const SizedBox(height: 8),
         AppCard(
           child: Column(
@@ -135,14 +137,26 @@ class ReportScreen extends StatelessWidget {
   );
 }
 
-class _RevenueCard extends StatelessWidget {
-  const _RevenueCard({required this.revenue});
+/// Дуга плана. Новую выручку показывает движением от прежней:
+/// видно, сколько добавили последние продажи.
+class _RevenueCard extends StatefulWidget {
+  const _RevenueCard({required this.revenue, required this.visible});
 
   final int revenue;
+  final bool visible;
+
+  @override
+  State<_RevenueCard> createState() => _RevenueCardState();
+}
+
+class _RevenueCardState extends State<_RevenueCard> {
+  late double _seen = _share; // что продавец уже видел на этом экране
+
+  double get _share => widget.revenue / dayPlan;
 
   @override
   Widget build(BuildContext context) {
-    final share = revenue / dayPlan;
+    if (widget.visible) _seen = _share;
     return AppCard(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
       child: Column(
@@ -150,26 +164,21 @@ class _RevenueCard extends StatelessWidget {
           SizedBox(
             height: 150,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _ArcPainter(share.clamp(0.0, 1.0)),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: SizedBox(
-                  width: 210,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      BigAmount(money(revenue), fontSize: 30),
-                      const Text(S.revenue, style: hintStyle),
-                    ],
-                  ),
-                ),
+            child: TweenAnimationBuilder<double>(
+              // Первый показ без разгона от нуля: начало равно концу.
+              tween: Tween(begin: _seen, end: _seen),
+              duration: motionOf(context, const Duration(milliseconds: 700)),
+              curve: motionCurve,
+              builder: (context, share, child) => CustomPaint(
+                painter: _ArcPainter(share.clamp(0.0, 1.0)),
+                child: child,
               ),
+              child: _amount(),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            S.ofPlan((share * 100).round(), money(dayPlan)),
+            S.ofPlan((_share * 100).round(), money(dayPlan)),
             textAlign: TextAlign.center,
             style: hintStyle,
           ),
@@ -177,6 +186,20 @@ class _RevenueCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _amount() => Align(
+    alignment: Alignment.bottomCenter,
+    child: SizedBox(
+      width: 210,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BigAmount(money(widget.revenue), fontSize: 30),
+          const Text(S.revenue, style: hintStyle),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Полукруг: серая дорожка и синяя часть, это доля выполнения плана.

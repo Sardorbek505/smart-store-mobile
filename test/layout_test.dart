@@ -130,6 +130,38 @@ void main() {
     });
   }
 
+  testWidgets('свайп проводит продажу, чек выезжает и уходит сам', (
+    tester,
+  ) async {
+    final store = await open(tester, 1.3);
+    final before = store.receipts.length;
+    for (final p in store.products.where((p) => p.stock > 0).take(6)) {
+      store.changeQty(p, 1);
+    }
+    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text(S.slideToPay), const Offset(400, 0));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(find.text(S.andMore(2)), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.andMore(2)), findsNothing);
+    expect(store.receipts, hasLength(before + 1));
+
+    await tap(tester, find.text(S.undo));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    expect(store.receipts, hasLength(before));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('кнопка «назад» с вкладки ведёт на товары', (tester) async {
     await open(tester, 1);
     await tester.tap(tab(Icons.bar_chart));
