@@ -121,6 +121,17 @@ void main() {
     await tester.drag(find.text(S.receiptsToday), const Offset(0, -330));
     await tester.pumpAndSettle();
     await shot('15-week');
+    await tester.drag(find.text(S.receiptsToday), const Offset(0, 330));
+    await tester.pumpAndSettle();
+    await tap(find.byTooltip(S.about));
+    await shot('16-about');
+    await tap(find.byTooltip(S.cancel));
+    await tab(Icons.people_outline);
+    await shot('17-debts');
+    await tab(Icons.inventory_2_outlined);
+    await tester.enterText(find.byType(TextField).first, '4600000000000');
+    await tester.pumpAndSettle();
+    await shot('18-nothing');
     debugDisableShadows = true;
   });
 }
