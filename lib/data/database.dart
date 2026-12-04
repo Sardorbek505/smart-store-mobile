@@ -1,0 +1,97 @@
+import 'package:sqflite/sqflite.dart';
+
+const schema = [
+  '''CREATE TABLE products(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    barcode TEXT NOT NULL UNIQUE,
+    price INTEGER NOT NULL,
+    stock INTEGER NOT NULL)''',
+  '''CREATE TABLE customers(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL)''',
+  '''CREATE TABLE sales(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    is_debt INTEGER NOT NULL,
+    customer_id INTEGER REFERENCES customers(id))''',
+  '''CREATE TABLE sale_items(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sale_id INTEGER NOT NULL REFERENCES sales(id),
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    qty INTEGER NOT NULL,
+    price INTEGER NOT NULL)''',
+  '''CREATE TABLE debt_payments(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    created_at INTEGER NOT NULL,
+    amount INTEGER NOT NULL)''',
+];
+
+Future<void> createSchema(Database db) async {
+  for (final sql in schema) {
+    await db.execute(sql);
+  }
+}
+
+/// Демо-данные, чтобы приложение не открывалось пустым.
+Future<void> seedDemo(Database db, DateTime now) async {
+  const products = [
+    ('Дрель-шуруповёрт Makita DF333D', '4006381333931', 4290000, 7),
+    ('Перфоратор Bosch GBH 2-26', '3165140344784', 7850000, 3),
+    ('Болгарка DeWalt DWE4157, 125 мм', '5035048567214', 3180000, 5),
+    ('Лобзик Total TS2081', '6925582100422', 1450000, 2),
+    ('Набор бит, 32 предмета', '4607012345678', 420000, 24),
+    ('Диск отрезной по металлу 125 мм', '4607012345685', 35000, 140),
+    ('Бур SDS-plus 10×160 мм', '4607012345692', 95000, 36),
+    ('Рулетка 5 м', '4607012345708', 120000, 0),
+    ('Уровень строительный 60 см', '4607012345715', 260000, 11),
+    ('Перчатки рабочие', '4607012345722', 25000, 85),
+  ];
+  for (final p in products) {
+    await db.insert('products', {
+      'name': p.$1,
+      'barcode': p.$2,
+      'price': p.$3,
+      'stock': p.$4,
+    });
+  }
+
+  Future<int> customer(String name, String phone) =>
+      db.insert('customers', {'name': name, 'phone': phone});
+  final arman = await customer('Арман Сеитов', '+7 701 000 11 22');
+  final dina = await customer('Дина Ахметова', '+7 702 000 33 44');
+  final ruslan = await customer('Руслан, стройбригада', '+7 705 000 55 66');
+
+  Future<void> sale(int daysAgo, int productId, int qty, [int? debtor]) async {
+    final price = products[productId - 1].$3;
+    final at = now.subtract(Duration(days: daysAgo));
+    final saleId = await db.insert('sales', {
+      'created_at': at.millisecondsSinceEpoch,
+      'total': price * qty,
+      'is_debt': debtor == null ? 0 : 1,
+      'customer_id': debtor,
+    });
+    await db.insert('sale_items', {
+      'sale_id': saleId,
+      'product_id': productId,
+      'qty': qty,
+      'price': price,
+    });
+  }
+
+  await sale(46, 2, 1, ruslan);
+  await sale(12, 1, 1, arman);
+  await sale(3, 9, 2, dina);
+  await sale(0, 3, 1);
+  await sale(0, 6, 20);
+  await sale(0, 5, 3);
+  await sale(0, 7, 6, ruslan);
+  await db.insert('debt_payments', {
+    'customer_id': arman,
+    'created_at': now.millisecondsSinceEpoch,
+    'amount': 1500000,
+  });
+}

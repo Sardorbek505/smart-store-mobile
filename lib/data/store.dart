@@ -1,0 +1,225 @@
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import 'database.dart';
+import 'models.dart';
+
+/// Вся работа с данными. После любой записи перечитываем базу
+/// и вызываем notifyListeners() — экраны перерисовываются сами.
+class Store extends ChangeNotifier {
+  Store(this.db, {DateTime Function()? clock}) : _now = clock ?? DateTime.now;
+
+  final Database db;
+  final DateTime Function() _now;
+
+  List<Product> products = [];
+  List<Debtor> debtors = [];
+  DayReport report = const DayReport();
+  final Map<int, int> _cart = {}; // id товара -> количество
+
+  static Future<Store> open() async {
+    final path = p.join(await getDatabasesPath(), 'smart_store.db');
+    final db = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, _) async {
+        await createSchema(db);
+        await seedDemo(db, DateTime.now());
+      },
+    );
+    final store = Store(db);
+    await store.reload();
+    return store;
+  }
+
+  DateTime get now => _now();
+
+  Future<void> reload() async {
+    products = (await db.query(
+      'products',
+      orderBy: 'name',
+    )).map(Product.fromRow).toList();
+    debtors = await _loadDebtors();
+    report = await _loadReport();
+    notifyListeners();
+  }
+
+  Product? findByBarcode(String code) {
+    for (final product in products) {
+      if (product.barcode == code.trim()) return product;
+    }
+    return null;
+  }
+
+  // ---------- Корзина ----------
+
+  List<CartLine> get cart => [
+    for (final product in products)
+      if (_cart.containsKey(product.id)) CartLine(product, _cart[product.id]!),
+  ];
+
+  int get cartTotal => cart.fold(0, (sum, line) => sum + line.total);
+
+  int get cartCount => _cart.values.fold(0, (sum, qty) => sum + qty);
+
+  /// Меняет количество в корзине. Больше остатка положить нельзя.
+  bool changeQty(Product product, int delta) {
+    final next = (_cart[product.id] ?? 0) + delta;
+    if (next > product.stock) return false;
+    if (next <= 0) {
+      _cart.remove(product.id);
+    } else {
+      _cart[product.id] = next;
+    }
+    notifyListeners();
+    return true;
+  }
+
+  // ---------- Запись в базу ----------
+
+  Future<void> addProduct(
+    String name,
+    String barcode,
+    int price,
+    int stock,
+  ) async {
+    await db.insert('products', {
+      'name': name.trim(),
+      'barcode': barcode.trim(),
+      'price': price,
+      'stock': stock,
+    });
+    await reload();
+  }
+
+  Future<int> addCustomer(String name, String phone) async {
+    final id = await db.insert('customers', {
+      'name': name.trim(),
+      'phone': phone.trim(),
+    });
+    await reload();
+    return id;
+  }
+
+  /// Продажа — одна транзакция: или сохранится всё, или ничего.
+  /// [debtorId] == null значит оплата наличными.
+  Future<void> checkout({int? debtorId}) async {
+    final lines = cart;
+    if (lines.isEmpty) throw StateError('Корзина пуста');
+    final total = cartTotal;
+    await db.transaction((txn) async {
+      final saleId = await txn.insert('sales', {
+        'created_at': now.millisecondsSinceEpoch,
+        'total': total,
+        'is_debt': debtorId == null ? 0 : 1,
+        'customer_id': debtorId,
+      });
+      for (final line in lines) {
+        final changed = await txn.rawUpdate(
+          'UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?',
+          [line.qty, line.product.id, line.qty],
+        );
+        if (changed == 0) {
+          throw StateError('Не хватает остатка: ${line.product.name}');
+        }
+        await txn.insert('sale_items', {
+          'sale_id': saleId,
+          'product_id': line.product.id,
+          'qty': line.qty,
+          'price': line.product.price,
+        });
+      }
+    });
+    _cart.clear();
+    await reload();
+  }
+
+  Future<void> payDebt(Debtor debtor, int amount) async {
+    if (amount <= 0 || amount > debtor.balance) {
+      throw ArgumentError('Сумма должна быть от 1 до остатка долга');
+    }
+    await db.insert('debt_payments', {
+      'customer_id': debtor.id,
+      'created_at': now.millisecondsSinceEpoch,
+      'amount': amount,
+    });
+    await reload();
+  }
+
+  // ---------- Чтение ----------
+
+  Future<List<Debtor>> _loadDebtors() async {
+    final result = <Debtor>[];
+    for (final row in await db.query('customers', orderBy: 'name')) {
+      final id = row['id'] as int;
+      final saleRows = await db.query(
+        'sales',
+        where: 'customer_id = ? AND is_debt = 1',
+        whereArgs: [id],
+        orderBy: 'created_at',
+      );
+      final sales = [
+        for (final s in saleRows)
+          DebtSale(
+            DateTime.fromMillisecondsSinceEpoch(s['created_at'] as int),
+            s['total'] as int,
+          ),
+      ];
+      final paid = await _sum(
+        'SELECT SUM(amount) FROM debt_payments WHERE customer_id = ?',
+        [id],
+      );
+      final taken = sales.fold(0, (sum, s) => sum + s.total);
+      result.add(
+        Debtor(
+          id: id,
+          name: row['name'] as String,
+          phone: row['phone'] as String,
+          balance: taken - paid,
+          since: oldestUnpaid(sales, paid),
+        ),
+      );
+    }
+    result.sort((a, b) => b.balance.compareTo(a.balance));
+    return result;
+  }
+
+  Future<DayReport> _loadReport() async {
+    final today = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    const salesSum =
+        'SELECT SUM(total) FROM sales WHERE created_at >= ? AND is_debt = ?';
+    final top = await db.rawQuery(
+      '''
+      SELECT p.name AS name, SUM(i.qty) AS qty, SUM(i.qty * i.price) AS total
+      FROM sale_items i
+      JOIN sales s ON s.id = i.sale_id
+      JOIN products p ON p.id = i.product_id
+      WHERE s.created_at >= ?
+      GROUP BY p.id ORDER BY total DESC LIMIT 3''',
+      [today],
+    );
+    return DayReport(
+      cash: await _sum(salesSum, [today, 0]),
+      debt: await _sum(salesSum, [today, 1]),
+      receipts: await _sum('SELECT COUNT(*) FROM sales WHERE created_at >= ?', [
+        today,
+      ]),
+      debtPaid: await _sum(
+        'SELECT SUM(amount) FROM debt_payments WHERE created_at >= ?',
+        [today],
+      ),
+      top: [
+        for (final row in top)
+          TopProduct(
+            row['name'] as String,
+            row['qty'] as int,
+            row['total'] as int,
+          ),
+      ],
+    );
+  }
+
+  Future<int> _sum(String sql, List<Object?> args) async =>
+      Sqflite.firstIntValue(await db.rawQuery(sql, args)) ?? 0;
+}

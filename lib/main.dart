@@ -1,0 +1,36 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'data/store.dart';
+import 'screens/home_screen.dart';
+import 'theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = await Store.open();
+  runApp(SmartStoreApp(store: store));
+}
+
+class SmartStoreApp extends StatelessWidget {
+  const SmartStoreApp({super.key, required this.store});
+
+  final Store store;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Smart Store',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      // Тёмные значки в строке состояния на светлом фоне.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+          systemStatusBarContrastEnforced: false,
+        ),
+        child: child!,
+      ),
+      home: HomeScreen(store: store),
+    );
+  }
+}

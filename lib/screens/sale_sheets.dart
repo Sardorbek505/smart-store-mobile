@@ -1,0 +1,112 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/models.dart';
+import '../data/store.dart';
+import '../format.dart';
+import '../strings.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import '../widgets/numpad.dart';
+
+/// Шторка «сколько дал покупатель» — считает сдачу.
+Future<void> showChangeSheet(BuildContext context, int total) {
+  var received = 0;
+  return showAppSheet<void>(
+    context,
+    S.received,
+    StatefulBuilder(
+      builder: (context, setState) {
+        final diff = received * 100 - total;
+        return Column(
+          children: [
+            Text('${S.total}: ${money(total)}', style: hintStyle),
+            const SizedBox(height: 4),
+            AmountPad(
+              tenge: received,
+              onChanged: (value) => setState(() => received = value),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              diff >= 0
+                  ? '${S.change}: ${money(diff)}'
+                  : '${S.notEnough}: ${money(-diff)}',
+              style: itemStyle.copyWith(
+                fontSize: 18,
+                color: diff >= 0 ? C.green : C.amber,
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Выбор клиента для продажи в долг. Возвращает null, если закрыли.
+Future<Debtor?> pickCustomer(BuildContext context, Store store) {
+  return showAppSheet<Debtor>(
+    context,
+    S.chooseCustomer,
+    _CustomerPicker(store: store),
+  );
+}
+
+class _CustomerPicker extends StatefulWidget {
+  const _CustomerPicker({required this.store});
+
+  final Store store;
+
+  @override
+  State<_CustomerPicker> createState() => _CustomerPickerState();
+}
+
+class _CustomerPickerState extends State<_CustomerPicker> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    if (_name.text.trim().isEmpty) return;
+    final id = await widget.store.addCustomer(_name.text, _phone.text);
+    if (!mounted) return;
+    Navigator.pop(context, widget.store.debtors.firstWhere((d) => d.id == id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final d in widget.store.debtors)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(d.name, style: itemStyle),
+            subtitle: Text(d.phone, style: hintStyle),
+            trailing: d.balance > 0 ? Text(money(d.balance)) : null,
+            onTap: () => Navigator.pop(context, d),
+          ),
+        const SizedBox(height: 12),
+        const Text(S.newCustomer, style: itemStyle),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _name,
+          decoration: const InputDecoration(labelText: S.customerName),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(labelText: S.phone),
+        ),
+        const SizedBox(height: 10),
+        FilledButton(onPressed: _create, child: const Text(S.save)),
+      ],
+    );
+  }
+}
