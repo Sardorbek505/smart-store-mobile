@@ -145,7 +145,7 @@ class _SaleScreenState extends State<SaleScreen> {
                     alignment: Alignment.centerRight,
                     child: BigAmount(
                       money(total),
-                      fontSize: 32,
+                      fontSize: midMoney,
                       rolling: total,
                     ),
                   ),

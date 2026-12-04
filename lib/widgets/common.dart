@@ -182,15 +182,7 @@ Future<T?> showAppSheet<T>(BuildContext context, String title, Widget child) {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: Text(title, style: headStyle)),
                   IconButton(
                     tooltip: S.cancel,
                     onPressed: () => Navigator.pop(context),
@@ -214,6 +206,7 @@ Future<bool> confirm(
   required String title,
   required String text,
   required String yes,
+  String no = S.cancel,
 }) async {
   final answer = await showDialog<bool>(
     context: context,
@@ -223,9 +216,10 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialog, false),
-          child: const Text(S.cancel),
+          child: Text(no),
         ),
         TextButton(
+          style: TextButton.styleFrom(foregroundColor: C.red),
           onPressed: () => Navigator.pop(dialog, true),
           child: Text(yes),
         ),

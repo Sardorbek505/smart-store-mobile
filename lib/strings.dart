@@ -121,7 +121,7 @@ class S {
   static const whatsapp = 'WhatsApp';
   static const cannotOpen = 'Не получилось открыть приложение';
   static String reminder(String sum) =>
-      'Здравствуйте! Напоминаем: ваш долг в нашем магазине — $sum. Спасибо!';
+      'Здравствуйте! Напоминаем: ваш долг в нашем магазине: $sum. Спасибо!';
 
   static const manualCode = 'Или введите штрихкод';
   static const find = 'Найти';

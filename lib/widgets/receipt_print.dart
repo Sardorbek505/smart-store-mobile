@@ -159,7 +159,7 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
             ),
             const SizedBox(height: 8),
             Text(widget.title, textAlign: TextAlign.center, style: itemStyle),
-            BigAmount(money(widget.total), fontSize: 34),
+            BigAmount(money(widget.total), fontSize: midMoney),
             const SizedBox(height: 8),
             const Divider(height: 1, color: C.line),
             const SizedBox(height: 8),

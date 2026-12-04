@@ -212,14 +212,7 @@ class _SalesChartState extends State<SalesChart>
               width: math.min(22, slot * 0.7),
               height: math.max(4, _barHeight * share),
               decoration: BoxDecoration(
-                // Тонкие столбики месяца чуть темнее, иначе их не видно.
-                color: picked
-                    ? C.blue
-                    : Color.lerp(
-                        C.blueSoft,
-                        C.blue.withValues(alpha: 0.35),
-                        _morph.value,
-                      ),
+                color: picked ? C.blue : C.bar,
                 borderRadius: BorderRadius.circular(math.min(6, slot * 0.25)),
               ),
             ),
@@ -234,10 +227,7 @@ class _SalesChartState extends State<SalesChart>
               name,
               maxLines: 1,
               softWrap: false,
-              style: hintStyle.copyWith(
-                fontSize: 12,
-                color: picked ? C.ink : C.muted,
-              ),
+              style: captionStyle.copyWith(color: picked ? C.ink : C.muted),
             ),
           ),
       ],
@@ -277,7 +267,7 @@ class _SalesChartState extends State<SalesChart>
               for (final i in [0, days.length ~/ 2, days.length - 1])
                 Text(
                   shortDate(days[i].day),
-                  style: hintStyle.copyWith(fontSize: 12),
+                  style: captionStyle.copyWith(color: C.muted),
                 ),
             ],
           ),

@@ -25,24 +25,14 @@ class _ReceiptsState extends State<_Receipts> {
   String? _message; // ответ на отмену: всплывашку шторка бы закрыла
 
   Future<void> _cancel(Receipt receipt) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: const Text(S.cancelSaleTitle),
-        content: Text(S.cancelSaleText(money(receipt.total))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text(S.keep),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text(S.cancelSale),
-          ),
-        ],
-      ),
+    final yes = await confirm(
+      context,
+      title: S.cancelSaleTitle,
+      text: S.cancelSaleText(money(receipt.total)),
+      yes: S.cancelSale,
+      no: S.keep,
     );
-    if (yes != true) return;
+    if (!yes) return;
     var message = S.saleCancelled;
     try {
       await widget.store.cancelSale(receipt.id);

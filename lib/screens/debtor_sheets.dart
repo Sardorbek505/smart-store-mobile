@@ -53,10 +53,7 @@ class _HistoryRow extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             '$sign${money(entry.amount)}',
-            style: priceStyle.copyWith(
-              fontSize: 15,
-              color: entry.isPayment ? C.green : C.ink,
-            ),
+            style: itemStyle.copyWith(color: entry.isPayment ? C.green : C.ink),
           ),
         ],
       ),

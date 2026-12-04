@@ -119,7 +119,7 @@ class ReportScreen extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Row(
       children: [
-        Expanded(child: Text(label, style: hintStyle.copyWith(fontSize: 14))),
+        Expanded(child: Text(label, style: hintStyle)),
         const SizedBox(width: 12),
         Text(value, style: itemStyle.copyWith(color: color)),
       ],
@@ -203,7 +203,7 @@ class _RevenueCardState extends State<_RevenueCard> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BigAmount(money(widget.revenue), fontSize: 30),
+          BigAmount(money(widget.revenue), fontSize: midMoney),
           const Text(S.revenue, style: hintStyle),
         ],
       ),

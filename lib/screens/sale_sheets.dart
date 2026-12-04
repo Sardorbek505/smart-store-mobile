@@ -36,10 +36,7 @@ Future<void> showChangeSheet(BuildContext context, int total) {
               diff >= 0
                   ? '${S.change}: ${money(diff)}'
                   : '${S.notEnough}: ${money(-diff)}',
-              style: itemStyle.copyWith(
-                fontSize: 18,
-                color: diff >= 0 ? C.green : C.amber,
-              ),
+              style: headStyle.copyWith(color: diff >= 0 ? C.green : C.amber),
             ),
           ],
         );

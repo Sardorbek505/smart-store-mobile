@@ -64,7 +64,7 @@ class DebtsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(money(d.balance), style: priceStyle.copyWith(fontSize: 16)),
+          Text(money(d.balance), style: priceStyle),
           const Icon(Icons.chevron_right, color: C.muted),
         ],
       ),
