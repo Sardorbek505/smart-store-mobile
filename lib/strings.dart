@@ -87,8 +87,10 @@ class S {
   static const customerData = 'Данные клиента';
   static const history = 'История';
   static const payment = 'Оплата';
-  static const week = 'Выручка за 7 дней';
-  static String weekTotal(String sum) => 'Всего $sum';
+  static const week = 'Выручка по дням';
+  static const days7 = '7 дней';
+  static const days30 = '30 дней';
+  static String periodTotal(String sum) => 'Всего $sum';
   static const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   static const scanCode = 'Сканировать штрихкод';
 

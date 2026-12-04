@@ -108,7 +108,16 @@ Future<void> seedDemo(DatabaseExecutor db, DateTime now) async {
   await sale(46, 2, 1, ruslan);
   await sale(12, 1, 1, arman);
   await sale(3, 9, 2, dina);
-  // Прошлая неделя, чтобы в отчёте было что сравнить.
+  // Прошлый месяц и неделя, чтобы в отчёте было что сравнить.
+  // (дней назад, товар, сколько)
+  const month = [
+    (29, 2, 3), (27, 9, 2), (26, 5, 5), (24, 3, 4), (23, 1, 1), //
+    (21, 6, 30), (20, 7, 8), (18, 2, 1), (17, 5, 2), (15, 9, 4), //
+    (14, 3, 3), (13, 6, 25), (11, 1, 1), (10, 5, 6), (9, 7, 5), (8, 2, 2),
+  ];
+  for (final (ago, product, qty) in month) {
+    await sale(ago, product, qty);
+  }
   await sale(6, 5, 4);
   await sale(5, 3, 2);
   await sale(4, 1, 1);

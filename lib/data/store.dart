@@ -8,6 +8,8 @@ import 'models.dart';
 
 /// Вся работа с данными. После любой записи перечитываем базу
 /// и вызываем notifyListeners() — экраны перерисовываются сами.
+const historyDays = 30;
+
 class Store extends ChangeNotifier {
   Store(this.db, {DateTime Function()? clock}) : _now = clock ?? DateTime.now;
 
@@ -19,7 +21,11 @@ class Store extends ChangeNotifier {
   DayReport report = const DayReport();
   List<Product> popular = []; // что берут чаще всего
   List<Receipt> receipts = []; // сегодняшние чеки, новые сверху
-  List<DayTotal> week = []; // выручка за семь дней, последний — сегодня
+  List<DayTotal> days = []; // выручка по дням, последний — сегодня
+
+  /// Последние семь дней.
+  List<DayTotal> get week =>
+      days.length > 7 ? days.sublist(days.length - 7) : days;
   final Map<int, int> _cart = {}; // id товара -> количество
 
   static Future<Store> open() async {
@@ -50,7 +56,7 @@ class Store extends ChangeNotifier {
     report = await _loadReport();
     popular = await _loadPopular();
     receipts = await _loadReceipts();
-    week = await _loadWeek();
+    days = await _loadDays();
     notifyListeners();
   }
 
@@ -375,20 +381,26 @@ class Store extends ChangeNotifier {
     ];
   }
 
-  /// Выручка по дням: шесть прошлых и сегодня.
-  Future<List<DayTotal>> _loadWeek() async {
-    final result = <DayTotal>[];
-    for (var ago = 6; ago >= 0; ago--) {
-      final day = DateTime(now.year, now.month, now.day - ago);
-      final next = DateTime(now.year, now.month, now.day - ago + 1);
-      final total = await _sum(
-        'SELECT SUM(total) FROM sales '
-        'WHERE created_at >= ? AND created_at < ?',
-        [day.millisecondsSinceEpoch, next.millisecondsSinceEpoch],
-      );
-      result.add(DayTotal(day, total));
+  /// Выручка по дням за [historyDays] дней, последний — сегодня.
+  /// Один запрос, а по дням чеки раскладываем уже в коде.
+  Future<List<DayTotal>> _loadDays() async {
+    final dates = [
+      for (var ago = historyDays - 1; ago >= 0; ago--)
+        DateTime(now.year, now.month, now.day - ago),
+    ];
+    final rows = await db.query(
+      'sales',
+      columns: ['created_at', 'total'],
+      where: 'created_at >= ?',
+      whereArgs: [dates.first.millisecondsSinceEpoch],
+    );
+    final totals = <DateTime, int>{};
+    for (final row in rows) {
+      final at = DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int);
+      final day = DateTime(at.year, at.month, at.day);
+      totals[day] = (totals[day] ?? 0) + (row['total'] as int);
     }
-    return result;
+    return [for (final day in dates) DayTotal(day, totals[day] ?? 0)];
   }
 
   Future<DayReport> _loadReport() async {

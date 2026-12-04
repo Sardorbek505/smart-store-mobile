@@ -268,6 +268,39 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('график переключается на месяц, день выбирается пальцем', (
+    tester,
+  ) async {
+    final store = await open(tester, 1.3);
+    await tester.tap(tab(Icons.bar_chart));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('chart')),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tap(tester, find.text(S.days30));
+
+    final sum = store.days.fold(0, (sum, d) => sum + d.total);
+    expect(find.text(S.periodTotal(money(sum))), findsOneWidget);
+    expect(find.byKey(const ValueKey('bar3')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('chart')));
+    await tester.pumpAndSettle();
+    final chart = tester.getRect(find.byKey(const Key('chart')));
+    await tester.tapAt(chart.centerLeft + const Offset(2, 0));
+    await tester.pumpAndSettle();
+    final first = store.days.first;
+    expect(
+      find.text('${shortDate(first.day)}: ${money(first.total)}'),
+      findsOneWidget,
+    );
+
+    await tap(tester, find.text(S.days7));
+    expect(find.byKey(const ValueKey('bar3')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));

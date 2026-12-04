@@ -9,7 +9,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
-import '../widgets/week_chart.dart';
+import '../widgets/sales_chart.dart';
 import 'receipts_sheet.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
@@ -81,7 +81,7 @@ class ReportScreen extends StatelessWidget {
           ),
         ),
         _heading(S.week),
-        WeekChart(days: store.week),
+        SalesChart(days: store.days),
         _heading(S.topToday),
         AppCard(
           child: Column(

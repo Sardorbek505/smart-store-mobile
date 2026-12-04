@@ -239,6 +239,14 @@ void main() {
     expect(store.week.where((d) => d.total > 0).length, greaterThan(4));
   });
 
+  test('месяц: тридцать дней, неделя — его конец', () async {
+    final store = await demoStore();
+    expect(store.days, hasLength(historyDays));
+    expect(store.week.first.day, store.days[historyDays - 7].day);
+    final older = store.days.take(historyDays - 7);
+    expect(older.where((d) => d.total > 0).length, greaterThan(10));
+  });
+
   test('камера не добавляет один код дважды подряд', () {
     final gate = ScanGate();
     expect(gate.accept('1', now), isTrue);
