@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -20,7 +22,7 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
-class _ScanScreenState extends State<ScanScreen> {
+class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   final _camera = MobileScannerController();
   final _manual = TextEditingController();
   final _gate = ScanGate();
@@ -28,7 +30,23 @@ class _ScanScreenState extends State<ScanScreen> {
   bool _added = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Камеру со своим контроллером выключаем и включаем сами,
+  /// иначе после блокировки телефона останется чёрный экран.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_camera.value.hasCameraPermission) return;
+    if (state == AppLifecycleState.inactive) unawaited(_camera.stop());
+    if (state == AppLifecycleState.resumed) unawaited(_camera.start());
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _camera.dispose();
     _manual.dispose();
     super.dispose();

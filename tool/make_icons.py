@@ -39,7 +39,7 @@ for name, k in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3,
     folder = res / f"mipmap-{name}"
     SOURCE.resize((round(48 * k),) * 2, Image.LANCZOS).save(
         folder / "ic_launcher.png")
-    square(round(108 * k), 0.92, (0, 0, 0, 0)).save(
+    square(round(108 * k), 0.78, (0, 0, 0, 0)).save(
         folder / "ic_launcher_foreground.png")
 
 (res / "mipmap-anydpi-v26").mkdir(exist_ok=True)
