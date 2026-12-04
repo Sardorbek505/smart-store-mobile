@@ -5,9 +5,9 @@ import '../data/models.dart';
 import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
 import 'scan_code_screen.dart';
+import '../icons.dart';
 
 /// Без [product] создаёт новый товар, с ним правит и принимает приход.
 /// Возвращает true, если продавец подтвердил удаление: удаляет тот, кто
@@ -126,7 +126,7 @@ class _BarcodeField extends StatelessWidget {
       suffix: IconButton(
         tooltip: S.scanCode,
         color: C.blue,
-        icon: const BarcodeIcon(size: 24),
+        icon: const Icon(AppIcons.barcode, size: iconM),
         onPressed: () async {
           final code = await scanCode(context);
           if (code != null) controller.text = code;

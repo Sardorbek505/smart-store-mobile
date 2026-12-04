@@ -5,7 +5,6 @@ import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import '../widgets/qty_stepper.dart';
@@ -13,6 +12,7 @@ import '../widgets/receipt_print.dart';
 import '../widgets/slide_to_pay.dart';
 import 'qty_dialog.dart';
 import 'sale_sheets.dart';
+import '../icons.dart';
 
 /// Сверху прокручивается чек, снизу всегда видны сумма и оплата.
 class SaleScreen extends StatefulWidget {
@@ -160,7 +160,7 @@ class _SaleScreenState extends State<SaleScreen> {
             if (_onDebt)
               TextButton.icon(
                 onPressed: _chooseCustomer,
-                icon: const Icon(Icons.person_outline),
+                icon: const Icon(AppIcons.person),
                 label: Text(
                   _customer?.name ?? S.chooseCustomer,
                   overflow: TextOverflow.ellipsis,
@@ -169,7 +169,7 @@ class _SaleScreenState extends State<SaleScreen> {
             else
               TextButton.icon(
                 onPressed: () => showChangeSheet(context, total),
-                icon: const Icon(Icons.calculate_outlined),
+                icon: const Icon(AppIcons.calculator),
                 label: const Text(S.countChange),
               ),
             const SizedBox(height: 4),
@@ -205,7 +205,7 @@ class _SaleScreenState extends State<SaleScreen> {
         alignment: Alignment.centerRight,
         child: Padding(
           padding: EdgeInsets.only(right: 24),
-          child: Icon(Icons.delete_outline, color: Colors.white),
+          child: Icon(AppIcons.delete, color: Colors.white),
         ),
       ),
     ),
@@ -259,7 +259,7 @@ class _EmptyCart extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: onScan,
-          icon: const BarcodeIcon(size: 22),
+          icon: const Icon(AppIcons.barcode, size: iconM),
           label: const Text(S.scanButton),
         ),
         if (store.popular.isNotEmpty) ...[
@@ -294,7 +294,7 @@ class _EmptyCart extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Icon(Icons.add_circle, color: C.blue, size: 28),
+          const Icon(AppIcons.addCircle, color: C.blue, size: iconL),
         ],
       ),
     );

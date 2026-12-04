@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'scan_result.dart';
+import '../icons.dart';
 
 /// Камера сверху, под ней результат. Найденный товар сразу идёт в корзину.
 /// Закрывается с true, если нужно перейти к продаже.
@@ -125,7 +126,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         IconButton(
           tooltip: S.back,
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(AppIcons.back),
         ),
         const SizedBox(width: 4),
         const Expanded(child: ScreenTitle(S.scan)),
@@ -140,7 +141,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               tooltip: S.torch,
               isSelected: on,
               onPressed: _camera.toggleTorch,
-              icon: Icon(on ? Icons.flashlight_on : Icons.flashlight_off),
+              icon: Icon(on ? AppIcons.lightOn : AppIcons.lightOff),
             );
           },
         ),
@@ -185,7 +186,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         hintText: S.manualCode,
         suffixIcon: IconButton(
           tooltip: S.find,
-          icon: const Icon(Icons.search),
+          icon: const Icon(AppIcons.search),
           onPressed: _submitManual,
         ),
       ),

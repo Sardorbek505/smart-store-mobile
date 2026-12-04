@@ -11,6 +11,7 @@ import 'package:smart_store_mobile/main.dart';
 import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:smart_store_mobile/icons.dart';
 
 const step = Duration(milliseconds: 60);
 
@@ -99,7 +100,7 @@ void main() {
     await record(12);
     await tap(find.byTooltip(S.addOne));
     await record(10);
-    await tap(find.byIcon(Icons.shopping_bag_outlined).last);
+    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.sale.codePoint).last);
     await record(10);
     await tap(find.text(S.onDebt));
     await record(8);
@@ -108,7 +109,7 @@ void main() {
 
     // Свайп по частям, чтобы было видно след за кругом.
     final finger = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.arrow_forward)),
+      tester.getCenter(find.byIcon(AppIcons.forward)),
     );
     for (var i = 0; i < 12; i++) {
       await finger.moveBy(const Offset(26, 0));
@@ -119,7 +120,7 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
     await record(46);
-    await tap(find.byIcon(Icons.bar_chart).last);
+    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.report.codePoint).last);
     await record(14);
 
     await tester.drag(
@@ -133,7 +134,7 @@ void main() {
     await tap(find.text(S.days7));
     await record(12);
 
-    await tap(find.byIcon(Icons.inventory_2_outlined).last);
+    await tap(find.byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == AppIcons.products.codePoint).last);
     await record(8);
     final pull = await tester.startGesture(const Offset(200, 300));
     for (var i = 0; i < 12; i++) {
@@ -149,7 +150,9 @@ void main() {
     );
     Future<void> open(IconData icon) async {
       FocusManager.instance.primaryFocus?.unfocus();
-      await tap(find.byIcon(icon).last);
+      await tap(find
+      .byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == icon.codePoint)
+      .last);
       await tester.pumpAndSettle();
       messenger.removeCurrentSnackBar();
       await tester.pumpAndSettle();
@@ -165,10 +168,10 @@ void main() {
     }
 
     // Смахнуть строку корзины.
-    await open(Icons.inventory_2_outlined);
+    await open(AppIcons.products);
     await tap(find.byTooltip(S.toCart));
     await tester.pumpAndSettle();
-    await open(Icons.shopping_bag_outlined);
+    await open(AppIcons.sale);
     debugPrint('swipe $n');
     await record(4);
     await drag(
@@ -179,7 +182,7 @@ void main() {
     await record(12);
 
     // Палец по неделе.
-    await open(Icons.bar_chart);
+    await open(AppIcons.report);
     await Scrollable.ensureVisible(
       tester.element(find.byKey(const Key('chart'))),
       alignment: 0.6,
@@ -195,7 +198,7 @@ void main() {
     await record(8);
 
     // Ползунок долга.
-    await open(Icons.people_outline);
+    await open(AppIcons.debts);
     await tap(find.text(store.debtors.firstWhere((d) => d.balance > 0).name));
     await tester.pumpAndSettle();
     final slider = tester.getRect(find.byType(Slider));
@@ -210,7 +213,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Удаление товара.
-    await open(Icons.inventory_2_outlined);
+    await open(AppIcons.products);
     await tap(find.text(store.products[1].name));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(S.deleteProduct));

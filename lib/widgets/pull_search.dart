@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'motion.dart';
+import '../icons.dart';
 
 /// На сколько надо оттянуть список, чтобы открылся поиск.
 const pullDistance = 90.0;
@@ -101,7 +102,7 @@ class _PullToSearchState extends State<PullToSearch> {
                         ],
                       ),
                       child: Icon(
-                        Icons.search,
+                        AppIcons.search,
                         color: ready ? Colors.white : C.blue,
                       ),
                     ),

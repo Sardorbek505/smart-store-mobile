@@ -7,6 +7,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'product_form.dart';
+import '../icons.dart';
 
 /// Что нашлось по коду.
 class ScanResult extends StatelessWidget {
@@ -97,7 +98,7 @@ class CartStrip extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: FilledButton.icon(
           onPressed: () => Navigator.pop(context, true),
-          icon: const Icon(Icons.shopping_bag_outlined),
+          icon: const Icon(AppIcons.sale),
           label: Text(S.goToSale(money(store.cartTotal))),
         ),
       ),

@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../data/store.dart';
 import '../strings.dart';
 import '../theme.dart';
-import '../widgets/barcode_icon.dart';
 import '../widgets/fly_to_cart.dart';
 import '../widgets/motion.dart';
 import '../widgets/tab_motion.dart';
@@ -14,6 +13,7 @@ import 'products_screen.dart';
 import 'report_screen.dart';
 import 'sale_screen.dart';
 import 'scan_screen.dart';
+import '../icons.dart';
 
 const _saleTab = 1;
 const _scanWidth = 58.0;
@@ -176,21 +176,27 @@ class _HomeScreenState extends State<HomeScreen> {
     type: MaterialType.transparency,
     child: Row(
       children: [
-        _item(0, Icons.inventory_2_outlined, S.products),
-        _item(1, Icons.shopping_bag_outlined, S.sale, badge: cartCount),
+        _item(0, AppIcons.products, AppIcons.productsOn, S.products),
+        _item(1, AppIcons.sale, AppIcons.saleOn, S.sale, badge: cartCount),
         IconButton.filled(
           onPressed: _scan,
           tooltip: S.scan,
           style: IconButton.styleFrom(fixedSize: const Size(_scanWidth, 52)),
-          icon: const BarcodeIcon(),
+          icon: const Icon(AppIcons.barcode, size: iconL),
         ),
-        _item(2, Icons.people_outline, S.debts),
-        _item(3, Icons.bar_chart, S.report),
+        _item(2, AppIcons.debts, AppIcons.debtsOn, S.debts),
+        _item(3, AppIcons.report, AppIcons.reportOn, S.report),
       ],
     ),
   );
 
-  Widget _item(int index, IconData icon, String label, {int badge = 0}) {
+  Widget _item(
+    int index,
+    IconData icon,
+    IconData filled,
+    String label, {
+    int badge = 0,
+  }) {
     final color = _tab == index ? C.blue : C.muted;
     return Expanded(
       child: InkResponse(
@@ -205,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 isLabelVisible: badge > 0,
                 backgroundColor: C.blue,
                 label: Text('$badge'),
-                child: Icon(icon, color: color),
+                child: Icon(_tab == index ? filled : icon, color: color),
               ),
             ),
             const SizedBox(height: 4),

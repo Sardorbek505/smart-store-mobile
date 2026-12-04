@@ -12,6 +12,7 @@ import 'package:smart_store_mobile/main.dart';
 import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/theme.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:smart_store_mobile/icons.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -58,7 +59,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> tab(IconData icon) => tap(find.byIcon(icon).last);
+    Future<void> tab(IconData icon) => tap(find
+      .byWidgetPredicate((w) => w is Icon && w.icon?.codePoint == icon.codePoint)
+      .last);
     Future<void> db() async {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -66,9 +69,9 @@ void main() {
       await tester.pump();
     }
 
-    await tab(Icons.shopping_bag_outlined);
+    await tab(AppIcons.sale);
     await shot('01-empty');
-    await tab(Icons.inventory_2_outlined);
+    await tab(AppIcons.products);
     await tap(find.byTooltip(S.toCart));
     await tap(find.byTooltip(S.addOne));
     await shot('02-products');
@@ -77,7 +80,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 90));
     await shot('03-products-motion');
     await tester.pumpAndSettle();
-    await tab(Icons.shopping_bag_outlined);
+    await tab(AppIcons.sale);
     await shot('04-cart');
     await tap(find.text(S.countChange));
     await tap(find.text(S.exactCash));
@@ -95,12 +98,12 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
 
-    await tab(Icons.bar_chart);
+    await tab(AppIcons.report);
     await shot('09-report');
     await tap(find.text(S.receiptsToday));
     await shot('10-receipts');
     await tap(find.byTooltip(S.cancel));
-    await tab(Icons.people_outline);
+    await tab(AppIcons.debts);
     await tap(find.text(store.debtors.first.name));
     await shot('11-debt');
     await tester.tap(find.text(S.history));
@@ -109,7 +112,7 @@ void main() {
     await shot('12-history');
     await tap(find.byTooltip(S.cancel).last);
     await tap(find.byTooltip(S.cancel));
-    await tab(Icons.inventory_2_outlined);
+    await tab(AppIcons.products);
     await tap(find.text(store.products.first.name));
     await shot('13-edit');
     await tap(find.byTooltip(S.cancel));
@@ -117,7 +120,7 @@ void main() {
     await tap(find.byTooltip(S.qtyTitle));
     await shot('14-qty');
     await tap(find.text(S.cancel));
-    await tab(Icons.bar_chart);
+    await tab(AppIcons.report);
     await tester.drag(find.text(S.receiptsToday), const Offset(0, -330));
     await tester.pumpAndSettle();
     await shot('15-week');
@@ -126,9 +129,9 @@ void main() {
     await tap(find.byTooltip(S.about));
     await shot('16-about');
     await tap(find.byTooltip(S.cancel));
-    await tab(Icons.people_outline);
+    await tab(AppIcons.debts);
     await shot('17-debts');
-    await tab(Icons.inventory_2_outlined);
+    await tab(AppIcons.products);
     await tester.enterText(find.byType(TextField).first, '4600000000000');
     await tester.pumpAndSettle();
     await shot('18-nothing');

@@ -12,6 +12,7 @@ import '../widgets/amount_slider.dart';
 import '../widgets/common.dart';
 import '../widgets/numpad.dart';
 import 'debtor_sheets.dart';
+import '../icons.dart';
 
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key, required this.store});
@@ -80,7 +81,7 @@ class DebtsScreen extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(money(d.balance), style: priceStyle),
-          const Icon(Icons.chevron_right, color: C.muted),
+          const Icon(AppIcons.next, color: C.muted),
         ],
       ),
     );
@@ -118,7 +119,7 @@ class DebtsScreen extends StatelessWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => showDebtHistory(context, store, d),
-                    icon: const Icon(Icons.history, size: 18),
+                    icon: const Icon(AppIcons.history, size: iconS),
                     label: const Text(S.history),
                   ),
                   const SizedBox(width: 8),
@@ -128,7 +129,7 @@ class DebtsScreen extends StatelessWidget {
                       Navigator.pop(sheet);
                       showCustomerForm(context, store, d);
                     },
-                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    icon: const Icon(AppIcons.edit, size: iconS),
                     label: const Text(S.editCustomer),
                   ),
                 ],
@@ -202,7 +203,7 @@ class DebtsScreen extends StatelessWidget {
           Expanded(
             child: OutlinedButton.icon(
               onPressed: () => open(callLink(d.phone)),
-              icon: const Icon(Icons.call_outlined, size: 18),
+              icon: const Icon(AppIcons.call, size: iconS),
               label: const Text(S.call),
             ),
           ),
@@ -210,7 +211,7 @@ class DebtsScreen extends StatelessWidget {
           Expanded(
             child: OutlinedButton.icon(
               onPressed: () => open(whatsappLink(d.phone, text)),
-              icon: const Icon(Icons.chat_outlined, size: 18),
+              icon: const Icon(AppIcons.whatsapp, size: iconS),
               label: const Text(S.whatsapp),
             ),
           ),

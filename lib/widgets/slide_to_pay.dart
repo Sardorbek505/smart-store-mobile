@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'motion.dart';
+import '../icons.dart';
 
 /// Кнопка «проведи, чтобы подтвердить»: случайным касанием не оплатить.
 class SlideToPay extends StatefulWidget {
@@ -130,8 +131,8 @@ class _SlideToPayState extends State<SlideToPay> {
                       child: Swap(
                         child: Icon(
                           _position >= _enough
-                              ? Icons.check
-                              : Icons.arrow_forward,
+                              ? AppIcons.done
+                              : AppIcons.forward,
                           key: ValueKey(_position >= _enough),
                           color: C.green,
                         ),

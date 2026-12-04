@@ -12,6 +12,7 @@ import '../widgets/motion.dart';
 import '../widgets/sales_chart.dart';
 import 'about_sheet.dart';
 import 'receipts_sheet.dart';
+import '../icons.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
 
@@ -52,7 +53,7 @@ class ReportScreen extends StatelessWidget {
               child: IconButton(
                 tooltip: S.about,
                 onPressed: () => showAboutSheet(context, store),
-                icon: const Icon(Icons.info_outline, color: C.muted),
+                icon: const Icon(AppIcons.info, color: C.muted),
               ),
             ),
           ],
@@ -74,7 +75,7 @@ class ReportScreen extends StatelessWidget {
             children: [
               const Expanded(child: Text(S.receiptsToday, style: itemStyle)),
               Text('${r.receipts}', style: itemStyle),
-              const Icon(Icons.chevron_right, color: C.muted),
+              const Icon(AppIcons.next, color: C.muted),
             ],
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'motion.dart';
+import '../icons.dart';
 
 /// Белая карточка без рамки и тени. Нажимаемая чуть поддаётся под пальцем.
 class AppCard extends StatefulWidget {
@@ -194,7 +195,7 @@ Future<T?> showAppSheet<T>(BuildContext context, String title, Widget child) {
                   IconButton(
                     tooltip: S.cancel,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(AppIcons.close),
                   ),
                 ],
               ),

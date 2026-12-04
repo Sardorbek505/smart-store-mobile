@@ -9,6 +9,7 @@ import 'package:smart_store_mobile/strings.dart';
 import 'package:smart_store_mobile/theme.dart';
 import 'package:smart_store_mobile/widgets/motion.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:smart_store_mobile/icons.dart';
 
 /// Все экраны и шторки на маленьком телефоне с крупным шрифтом.
 /// Любое «не влезло» (RenderFlex overflow) роняет тест.
@@ -51,7 +52,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder tab(IconData icon) => find.byIcon(icon).last;
+  // Открытая вкладка рисуется залитым значком с тем же кодом.
+  Finder tab(IconData icon) => find
+      .byWidgetPredicate(
+        (w) => w is Icon && w.icon?.codePoint == icon.codePoint,
+      )
+      .last;
 
   /// Крутящееся число с этой суммой: по знакам его текстом не найти.
   Finder rolled(int tiyn) => find.byWidgetPredicate(
@@ -103,14 +109,14 @@ void main() {
       await tap(tester, find.text(S.filterAll));
 
       // Пустая продажа: ходовые товары.
-      await tester.tap(tab(Icons.shopping_bag_outlined));
+      await tester.tap(tab(AppIcons.sale));
       await tester.pumpAndSettle();
       expect(find.text(S.popular), findsOneWidget);
       await tap(tester, find.text(store.popular.first.name).hitTestable());
       expect(find.text(S.slideToPay), findsOneWidget);
       store.changeQty(store.popular.first, -1);
       await tester.pumpAndSettle();
-      await tester.tap(tab(Icons.inventory_2_outlined));
+      await tester.tap(tab(AppIcons.products));
       await tester.pumpAndSettle();
 
       // Продажа с тремя позициями и крупными суммами.
@@ -118,7 +124,7 @@ void main() {
         store.changeQty(product, 1);
       }
       await tester.pumpAndSettle();
-      await tester.tap(tab(Icons.shopping_bag_outlined));
+      await tester.tap(tab(AppIcons.sale));
       await tester.pumpAndSettle();
       expect(find.text(S.slideToPay), findsOneWidget);
       await tap(tester, find.text(S.countChange));
@@ -130,7 +136,7 @@ void main() {
       await tap(tester, find.byTooltip(S.cancel));
 
       // Долги и приём оплаты.
-      await tester.tap(tab(Icons.people_outline));
+      await tester.tap(tab(AppIcons.debts));
       await tester.pumpAndSettle();
       await tap(tester, find.text(store.debtors.first.name));
       expect(find.text(S.whatsapp), findsOneWidget);
@@ -155,7 +161,7 @@ void main() {
       await tap(tester, find.byTooltip(S.cancel));
 
       // Отчёт до самого низа.
-      await tester.tap(tab(Icons.bar_chart));
+      await tester.tap(tab(AppIcons.report));
       await tester.pumpAndSettle();
       await tap(tester, find.text(S.receiptsToday));
       expect(find.text(S.undo), findsWidgets);
@@ -182,7 +188,7 @@ void main() {
     for (final p in store.products.where((p) => p.stock > 0).take(6)) {
       store.changeQty(p, 1);
     }
-    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.tap(tab(AppIcons.sale));
     await tester.pumpAndSettle();
 
     await tester.drag(find.text(S.slideToPay), const Offset(400, 0));
@@ -214,7 +220,7 @@ void main() {
     final store = await open(tester, 1);
     final product = store.products.firstWhere((p) => p.stock > 2);
     store.changeQty(product, 1);
-    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.tap(tab(AppIcons.sale));
     await tester.pumpAndSettle();
 
     store.changeQty(product, 1);
@@ -237,10 +243,10 @@ void main() {
   testWidgets('подложка вкладки встаёт под свою кнопку', (tester) async {
     await open(tester, 1);
     for (final icon in [
-      Icons.bar_chart,
-      Icons.shopping_bag_outlined,
-      Icons.people_outline,
-      Icons.inventory_2_outlined,
+      AppIcons.report,
+      AppIcons.sale,
+      AppIcons.debts,
+      AppIcons.products,
     ]) {
       await tester.tap(tab(icon));
       await tester.pumpAndSettle();
@@ -280,7 +286,7 @@ void main() {
     tester,
   ) async {
     final store = await open(tester, 1.3);
-    await tester.tap(tab(Icons.bar_chart));
+    await tester.tap(tab(AppIcons.report));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byKey(const Key('chart')),
@@ -378,7 +384,7 @@ void main() {
   ) async {
     final store = await open(tester, 1.3);
     final debtor = store.debtors.firstWhere((d) => d.balance > 0);
-    await tester.tap(tab(Icons.people_outline));
+    await tester.tap(tab(AppIcons.debts));
     await tester.pumpAndSettle();
     await tap(tester, find.text(debtor.name));
 
@@ -401,7 +407,7 @@ void main() {
     final store = await open(tester, 1.3);
     final product = store.products.firstWhere((p) => p.stock > 2);
     store.changeQty(product, 3);
-    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.tap(tab(AppIcons.sale));
     await tester.pumpAndSettle();
 
     await tester.drag(find.byType(Dismissible), const Offset(-340, 0));
@@ -449,7 +455,7 @@ void main() {
     await tap(tester, find.text(S.resetSearch));
     expect(find.text(S.nothingFound), findsNothing);
 
-    await tester.tap(tab(Icons.bar_chart));
+    await tester.tap(tab(AppIcons.report));
     await tester.pumpAndSettle();
     await tap(tester, find.byTooltip(S.about));
     expect(find.text(S.privacyText), findsOneWidget);
@@ -475,7 +481,7 @@ void main() {
 
   testWidgets('кнопка «назад» с вкладки ведёт на товары', (tester) async {
     await open(tester, 1);
-    await tester.tap(tab(Icons.bar_chart));
+    await tester.tap(tab(AppIcons.report));
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();

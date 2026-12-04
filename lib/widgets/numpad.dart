@@ -5,6 +5,7 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'common.dart';
+import '../icons.dart';
 
 /// Крупная сумма и цифровая клавиатура. Сумму вводят в целых тенге.
 class AmountPad extends StatelessWidget {
@@ -59,10 +60,7 @@ class AmountPad extends StatelessWidget {
                 onTap: () => _press(key),
                 child: Center(
                   child: key == '<'
-                      ? const Icon(
-                          Icons.backspace_outlined,
-                          semanticLabel: S.erase,
-                        )
+                      ? const Icon(AppIcons.backspace, semanticLabel: S.erase)
                       : Text(
                           key,
                           style: const TextStyle(

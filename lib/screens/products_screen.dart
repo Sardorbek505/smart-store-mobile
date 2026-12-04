@@ -14,6 +14,7 @@ import '../widgets/pull_search.dart';
 import '../widgets/qty_stepper.dart';
 import 'product_form.dart';
 import 'qty_dialog.dart';
+import '../icons.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key, required this.store, required this.onAdded});
@@ -91,12 +92,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
                     hintText: S.search,
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(AppIcons.search),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
                             tooltip: S.clear,
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(AppIcons.close),
                             onPressed: _clear,
                           ),
                   ),
@@ -107,7 +108,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 tooltip: S.newProduct,
                 onPressed: () => showProductForm(context, widget.store),
                 style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
-                icon: const Icon(Icons.add),
+                icon: const Icon(AppIcons.add),
               ),
             ],
           ),

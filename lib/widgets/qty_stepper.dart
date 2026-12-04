@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../strings.dart';
 import '../theme.dart';
 import 'motion.dart';
+import '../icons.dart';
 
 /// «− 3 +»: сколько штук в корзине.
 class QtyStepper extends StatelessWidget {
@@ -25,7 +26,7 @@ class QtyStepper extends StatelessWidget {
         IconButton(
           tooltip: S.removeOne,
           onPressed: () => onChange(-1),
-          icon: const Icon(Icons.remove),
+          icon: const Icon(AppIcons.remove),
         ),
         Tooltip(
           message: S.qtyTitle,
@@ -52,7 +53,7 @@ class QtyStepper extends StatelessWidget {
         IconButton(
           tooltip: S.addOne,
           onPressed: () => onChange(1),
-          icon: const Icon(Icons.add),
+          icon: const Icon(AppIcons.add),
         ),
       ],
     );
@@ -91,7 +92,7 @@ class CartControl extends StatelessWidget {
     key: const ValueKey('button'),
     tooltip: S.toCart,
     onPressed: enabled ? () => onChange(1) : null,
-    icon: const Icon(Icons.add_shopping_cart),
+    icon: const Icon(AppIcons.addToCart),
   );
 
   Widget _counter() => DecoratedBox(
