@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data/store.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
+import 'widgets/intro.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,7 @@ class SmartStoreApp extends StatelessWidget {
         ),
         child: child!,
       ),
-      home: HomeScreen(store: store),
+      home: Intro(child: HomeScreen(store: store)),
     );
   }
 }

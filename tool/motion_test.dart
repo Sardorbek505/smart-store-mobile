@@ -30,6 +30,35 @@ void main() {
     )..addFont(Future.value(ByteData.sublistView(icons)))).load();
   });
 
+  testWidgets('заставка', (tester) async {
+    tester.view.physicalSize = const Size(390, 845);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    debugDisableShadows = false;
+    final store = (await tester.runAsync(() async {
+      final db = await databaseFactoryFfi.openDatabase(
+        inMemoryDatabasePath,
+        options: OpenDatabaseOptions(singleInstance: false),
+      );
+      await createSchema(db);
+      await seedDemo(db, DateTime.now());
+      final store = Store(db);
+      await store.reload();
+      return store;
+    }))!;
+    await tester.pumpWidget(SmartStoreApp(store: store));
+    for (var i = 0; i < 48; i++) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../build/intro/${i.toString().padLeft(3, '0')}.png'),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    debugDisableShadows = true;
+  });
+
   testWidgets('кадры', (tester) async {
     debugDisableShadows = false;
     tester.view.physicalSize = const Size(390, 845);

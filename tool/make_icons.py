@@ -52,6 +52,7 @@ for name, k in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3,
 (res / "values" / "colors.xml").write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
     f'    <color name="ic_launcher_background">#{bytes(BLUE).hex()}</color>\n'
+    '    <color name="splash_background">#4057d9</color>\n'
     "</resources>\n", encoding="utf-8")
 
 ios = pathlib.Path("ios/Runner/Assets.xcassets/AppIcon.appiconset")

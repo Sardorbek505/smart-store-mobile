@@ -164,6 +164,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
+    final store = await open(tester, 1);
+    final intro = find.byKey(const Key('intro'));
+    expect(intro, findsNothing);
+
+    await tester.pumpWidget(SmartStoreApp(key: UniqueKey(), store: store));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(intro, findsOneWidget);
+    await tester.tap(intro);
+    await tester.pump();
+    expect(intro, findsNothing);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('кнопка «назад» с вкладки ведёт на товары', (tester) async {
     await open(tester, 1);
     await tester.tap(tab(Icons.bar_chart));
