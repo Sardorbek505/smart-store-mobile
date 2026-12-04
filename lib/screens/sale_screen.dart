@@ -108,9 +108,15 @@ class _SaleScreenState extends State<SaleScreen> {
                     curve: motionCurve,
                     alignment: Alignment.topCenter,
                     child: Column(
-                      children: [for (final line in lines) _line(line)],
+                      children: [for (final line in lines) _swipable(line)],
                     ),
                   ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  S.swipeHint,
+                  textAlign: TextAlign.center,
+                  style: hintStyle,
                 ),
               ],
             ),
@@ -178,9 +184,36 @@ class _SaleScreenState extends State<SaleScreen> {
     );
   }
 
+  /// Строку смахнули влево: товар убран, но это можно вернуть.
+  void _remove(CartLine line) {
+    widget.store.setQty(line.product, 0);
+    toast(
+      context,
+      S.removedFromCart,
+      actionLabel: S.undo,
+      onAction: () => widget.store.setQty(line.product, line.qty),
+    );
+  }
+
+  Widget _swipable(CartLine line) => Dismissible(
+    key: ValueKey(line.product.id),
+    direction: DismissDirection.endToStart,
+    onDismissed: (_) => _remove(line),
+    background: const ColoredBox(
+      color: C.red,
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Padding(
+          padding: EdgeInsets.only(right: 24),
+          child: Icon(Icons.delete_outline, color: Colors.white),
+        ),
+      ),
+    ),
+    child: ColoredBox(color: C.card, child: _line(line)),
+  );
+
   Widget _line(CartLine line) {
     return Padding(
-      key: ValueKey(line.product.id),
       padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
       child: Row(
         children: [

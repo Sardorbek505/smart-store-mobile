@@ -394,6 +394,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('строку корзины смахнули и вернули', (tester) async {
+    final store = await open(tester, 1.3);
+    final product = store.products.firstWhere((p) => p.stock > 2);
+    store.changeQty(product, 3);
+    await tester.tap(tab(Icons.shopping_bag_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(Dismissible), const Offset(-340, 0));
+    await tester.pumpAndSettle();
+    expect(store.cartCount, 0);
+    expect(find.text(S.removedFromCart), findsOneWidget);
+
+    await tester.tap(find.text(S.undo));
+    await tester.pumpAndSettle();
+    expect(store.qtyInCart(product.id), 3);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));

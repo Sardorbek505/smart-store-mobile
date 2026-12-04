@@ -60,6 +60,8 @@ class S {
   static const allSum = 'Вся сумма';
   static const paymentDone = 'Оплата принята';
   static const tenge = 'тенге';
+  static const removedFromCart = 'Убрали из корзины';
+  static const swipeHint = 'Смахните строку влево, чтобы убрать';
 
   static const revenue = 'Выручка сегодня';
   static String ofPlan(int percent, String plan) => '$percent% от плана $plan';
