@@ -53,6 +53,11 @@ void main() {
 
   Finder tab(IconData icon) => find.byIcon(icon).last;
 
+  /// Крутящееся число с этой суммой: по знакам его текстом не найти.
+  Finder rolled(int tiyn) => find.byWidgetPredicate(
+    (w) => w is RollingNumber && w.text == money(tiyn),
+  );
+
   for (final scale in [1.0, 1.3]) {
     testWidgets('всё помещается, шрифт × $scale', (tester) async {
       final store = await open(tester, scale);
@@ -291,13 +296,25 @@ void main() {
     await tester.tapAt(chart.centerLeft + const Offset(2, 0));
     await tester.pumpAndSettle();
     final first = store.days.first;
-    expect(
-      find.text('${shortDate(first.day)}: ${money(first.total)}'),
-      findsOneWidget,
-    );
+    expect(find.text('${shortDate(first.day)}: '), findsOneWidget);
+    expect(rolled(first.total), findsOneWidget);
 
     await tap(tester, find.text(S.days7));
     expect(find.byKey(const ValueKey('bar3')), findsOneWidget);
+
+    // В неделе палец тоже ведёт по дням: от правого края к левому.
+    final week = tester.getRect(find.byKey(const Key('chart')));
+    final finger = await tester.startGesture(
+      week.centerRight - const Offset(4, 0),
+    );
+    for (var i = 0; i < 20; i++) {
+      await finger.moveBy(Offset(-(week.width - 6) / 20, 0));
+      await tester.pump();
+    }
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(find.text('${shortDate(store.week.first.day)}: '), findsOneWidget);
+    expect(rolled(store.week.first.total), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

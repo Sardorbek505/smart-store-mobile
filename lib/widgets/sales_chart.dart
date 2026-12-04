@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
@@ -53,12 +54,18 @@ class _SalesChartState extends State<SalesChart>
     }
   }
 
-  void _pick(int index) => setState(() => _picked = index);
+  void _pick(int index) {
+    if (index == _index) return;
+    HapticFeedback.selectionClick();
+    setState(() => _picked = index);
+  }
 
-  /// В месяце столбики тонкие: день выбирают пальцем по всему графику.
+  /// Палец ведёт по графику: выбирается день под пальцем. В неделе на
+  /// графике семь последних дней, в месяце — все.
   void _scrub(double x, double width) {
-    final count = widget.days.length;
-    _pick((x / width * count).floor().clamp(0, count - 1));
+    final first = _month ? 0 : _older;
+    final count = widget.days.length - first;
+    _pick(first + (x / width * count).floor().clamp(0, count - 1));
   }
 
   int _max(Iterable<DayTotal> days) =>
@@ -75,9 +82,23 @@ class _SalesChartState extends State<SalesChart>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            '${shortDate(picked.day)}: ${money(picked.total)}',
-            style: itemStyle,
+          // Сумма дня крутится барабаном, пока палец ведёт по графику.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${shortDate(picked.day)}: ', style: itemStyle),
+                RollingNumber(
+                  money(picked.total),
+                  value: picked.total,
+                  style: itemStyle.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 4),
           Text(S.periodTotal(money(sum)), style: hintStyle),
@@ -118,9 +139,8 @@ class _SalesChartState extends State<SalesChart>
           key: const Key('chart'),
           behavior: HitTestBehavior.opaque,
           onTapUp: _month ? (d) => _scrub(d.localPosition.dx, width) : null,
-          onHorizontalDragUpdate: _month
-              ? (d) => _scrub(d.localPosition.dx, width)
-              : null,
+          onHorizontalDragStart: (d) => _scrub(d.localPosition.dx, width),
+          onHorizontalDragUpdate: (d) => _scrub(d.localPosition.dx, width),
           child: SizedBox(
             height: _barHeight + 6 + labels,
             child: AnimatedBuilder(
