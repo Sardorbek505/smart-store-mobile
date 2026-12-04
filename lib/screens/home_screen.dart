@@ -5,6 +5,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../widgets/barcode_icon.dart';
 import '../widgets/motion.dart';
+import '../widgets/tab_motion.dart';
 import 'debts_screen.dart';
 import 'products_screen.dart';
 import 'report_screen.dart';
@@ -12,6 +13,7 @@ import 'sale_screen.dart';
 import 'scan_screen.dart';
 
 const _saleTab = 1;
+const _scanWidth = 58.0;
 
 /// Четыре вкладки внизу и круглая кнопка сканера посередине.
 class HomeScreen extends StatefulWidget {
@@ -25,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  int _direction = 1; // с какой стороны пришла вкладка
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -42,7 +45,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _select(int tab) {
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _tab = tab);
+    if (tab == _tab) return;
+    setState(() {
+      _direction = tab > _tab ? 1 : -1;
+      _tab = tab;
+    });
   }
 
   Future<void> _scan() async {
@@ -71,10 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
           body: IndexedStack(
             index: _tab,
             children: [
-              ProductsScreen(store: store),
-              SaleScreen(store: store, onScan: _scan),
-              DebtsScreen(store: store),
-              ReportScreen(store: store, visible: _tab == 3),
+              _page(0, ProductsScreen(store: store)),
+              _page(1, SaleScreen(store: store, onScan: _scan)),
+              _page(2, DebtsScreen(store: store)),
+              _page(3, ReportScreen(store: store, visible: _tab == 3)),
             ],
           ),
           bottomNavigationBar: keyboardOpen ? null : _navBar(store.cartCount),
@@ -83,12 +90,43 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _page(int index, Widget child) =>
+      TabEnter(active: _tab == index, direction: _direction, child: child);
+
+  /// Подложка под открытой вкладкой переезжает к новой кнопке.
+  Widget _marker() => LayoutBuilder(
+    builder: (context, box) {
+      final width = (box.maxWidth - _scanWidth) / 4;
+      final left = _tab * width + (_tab > 1 ? _scanWidth : 0);
+      return Stack(
+        children: [
+          AnimatedPositioned(
+            key: const Key('tabMarker'),
+            duration: motionOf(context, tabTime),
+            curve: motionCurve,
+            left: left + 2,
+            top: 8,
+            bottom: 8,
+            width: width - 4,
+            child: const DecoratedBox(
+              decoration: ShapeDecoration(
+                color: C.blueSoft,
+                shape: StadiumBorder(),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   Widget _navBar(int cartCount) {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.15,
       child: SafeArea(
         child: Container(
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           height: 72,
           decoration: BoxDecoration(
             color: C.card,
@@ -101,23 +139,35 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Row(
-              children: [
-                _item(0, Icons.inventory_2_outlined, S.products),
-                _item(1, Icons.shopping_bag_outlined, S.sale, badge: cartCount),
-                IconButton.filled(
-                  onPressed: _scan,
-                  tooltip: S.scan,
-
-                  style: IconButton.styleFrom(fixedSize: const Size(58, 58)),
-                  icon: const BarcodeIcon(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _marker(),
+              Material(
+                type: MaterialType.transparency,
+                child: Row(
+                  children: [
+                    _item(0, Icons.inventory_2_outlined, S.products),
+                    _item(
+                      1,
+                      Icons.shopping_bag_outlined,
+                      S.sale,
+                      badge: cartCount,
+                    ),
+                    IconButton.filled(
+                      onPressed: _scan,
+                      tooltip: S.scan,
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size(_scanWidth, _scanWidth),
+                      ),
+                      icon: const BarcodeIcon(),
+                    ),
+                    _item(2, Icons.people_outline, S.debts),
+                    _item(3, Icons.bar_chart, S.report),
+                  ],
                 ),
-                _item(2, Icons.people_outline, S.debts),
-                _item(3, Icons.bar_chart, S.report),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

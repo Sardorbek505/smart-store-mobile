@@ -226,6 +226,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('подложка вкладки встаёт под свою кнопку', (tester) async {
+    await open(tester, 1);
+    for (final icon in [
+      Icons.bar_chart,
+      Icons.shopping_bag_outlined,
+      Icons.people_outline,
+      Icons.inventory_2_outlined,
+    ]) {
+      await tester.tap(tab(icon));
+      await tester.pumpAndSettle();
+      final marker = tester.getRect(find.byKey(const Key('tabMarker')));
+      expect(marker.center.dx, closeTo(tester.getCenter(tab(icon)).dx, 1));
+    }
+  });
+
   testWidgets('заставка уходит сама и пропускается касанием', (tester) async {
     final store = await open(tester, 1);
     final intro = find.byKey(const Key('intro'));
