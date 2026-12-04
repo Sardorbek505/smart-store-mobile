@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../data/quick_cash.dart';
 import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
@@ -20,7 +21,27 @@ Future<void> showChangeSheet(BuildContext context, int total) {
         return Column(
           children: [
             Text('${S.total}: ${money(total)}', style: hintStyle),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final (i, sum) in quickCash(total).indexed)
+                  ActionChip(
+                    label: Text(i == 0 ? S.exactCash : groupDigits(sum)),
+                    shape: const StadiumBorder(),
+                    side: BorderSide.none,
+                    backgroundColor: C.blueSoft,
+                    labelStyle: const TextStyle(
+                      fontFamily: fontName,
+                      fontWeight: FontWeight.w600,
+                      color: C.blue,
+                    ),
+                    onPressed: () => setState(() => received = sum),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
             AmountPad(
               tenge: received,
               onChanged: (value) => setState(() => received = value),

@@ -198,10 +198,28 @@ Future<T?> showAppSheet<T>(BuildContext context, String title, Widget child) {
   );
 }
 
-void toast(BuildContext context, String text) {
+void toast(
+  BuildContext context,
+  String text, {
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
+  final hasAction = actionLabel != null && onAction != null;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
+      SnackBar(
+        content: Text(text),
+        // С кнопкой висит дольше, чтобы успеть нажать, но всё равно уходит.
+        duration: Duration(seconds: hasAction ? 6 : 2),
+        persist: false,
+        action: hasAction
+            ? SnackBarAction(
+                label: actionLabel,
+                textColor: Colors.white,
+                onPressed: onAction,
+              )
+            : null,
+      ),
     );
 }

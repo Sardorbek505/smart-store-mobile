@@ -8,6 +8,7 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'receipts_sheet.dart';
 
 const dayPlan = 20000000; // план на день: 200 000 ₸ в тиынах
 
@@ -59,7 +60,17 @@ class ReportScreen extends StatelessWidget {
               _row(S.cash, money(r.cash)),
               _row(S.onDebt, money(r.debt)),
               _row(S.debtPaid, money(r.debtPaid)),
-              _row(S.receipts, '${r.receipts}'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        AppCard(
+          onTap: () => showReceipts(context, store),
+          child: Row(
+            children: [
+              const Expanded(child: Text(S.receiptsToday, style: itemStyle)),
+              Text('${r.receipts}', style: itemStyle),
+              const Icon(Icons.chevron_right, color: C.muted),
             ],
           ),
         ),

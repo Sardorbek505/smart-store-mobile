@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_store_mobile/data/contact.dart';
+import 'package:smart_store_mobile/data/quick_cash.dart';
 import 'package:smart_store_mobile/data/database.dart';
 import 'package:smart_store_mobile/data/scan_gate.dart';
 import 'package:smart_store_mobile/data/store.dart';
@@ -81,6 +83,73 @@ void main() {
     expect(store.report.revenue, revenue);
     expect(store.products, hasLength(10));
     expect(store.cart, isEmpty);
+  });
+
+  test('отмена продажи возвращает товар и выручку', () async {
+    final store = await demoStore();
+    final product = store.products.firstWhere((p) => p.stock > 1);
+    final revenue = store.report.revenue;
+    final receipts = store.receipts.length;
+    store.changeQty(product, 2);
+    final id = await store.checkout();
+    expect(store.receipts.first.id, id);
+
+    await store.cancelSale(id);
+
+    final after = store.products.firstWhere((p) => p.id == product.id);
+    expect(after.stock, product.stock);
+    expect(store.report.revenue, revenue);
+    expect(store.receipts, hasLength(receipts));
+    expect(store.cancelSale(id), throwsStateError);
+  });
+
+  test('нельзя отменить долг, по которому уже платили', () async {
+    final store = await demoStore();
+    // Арман: взял на 42 900, вернул 15 000.
+    final sale = (await store.db.query(
+      'sales',
+      where: 'customer_id = 1',
+    )).single;
+
+    await expectLater(store.cancelSale(sale['id'] as int), throwsStateError);
+    expect(store.debtors.firstWhere((d) => d.id == 1).balance, 2790000);
+  });
+
+  test('неоплаченный долг отменяется', () async {
+    final store = await demoStore();
+    final product = store.products.firstWhere((p) => p.stock > 0);
+    final before = store.debtors.firstWhere((d) => d.id == 2).balance;
+    store.changeQty(product, 1);
+    final id = await store.checkout(debtorId: 2);
+
+    await store.cancelSale(id);
+
+    expect(store.debtors.firstWhere((d) => d.id == 2).balance, before);
+  });
+
+  test('ходовые товары есть на складе, самый частый первый', () async {
+    final store = await demoStore();
+    expect(store.popular, hasLength(4));
+    expect(store.popular.first.name, startsWith('Диск отрезной'));
+    expect(store.popular.every((p) => p.stock > 0), isTrue);
+  });
+
+  test('быстрые суммы: без сдачи и круглые выше чека', () {
+    expect(quickCash(4290000), [42900, 43000, 45000, 50000]);
+    expect(quickCash(35000), [350, 1000, 5000, 10000]);
+    expect(quickCash(2000000), [20000, 21000, 25000, 30000]);
+    expect(quickCash(1050).first, 11);
+  });
+
+  test('номер и ссылка WhatsApp', () {
+    expect(phoneDigits('+7 701 000 11 22'), '77010001122');
+    expect(phoneDigits('8 (701) 000-11-22'), '77010001122');
+    expect(phoneDigits('701 000 11 22'), '77010001122');
+    expect(callLink('+7 701 000 11 22').toString(), 'tel:+77010001122');
+    expect(
+      whatsappLink('87010001122', 'Долг: 5 ₸').toString(),
+      startsWith('https://wa.me/77010001122?text=%D0%94'),
+    );
   });
 
   test('камера не добавляет один код дважды подряд', () {

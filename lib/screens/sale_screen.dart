@@ -5,15 +5,18 @@ import '../data/store.dart';
 import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../widgets/barcode_icon.dart';
 import '../widgets/common.dart';
+import '../widgets/qty_stepper.dart';
 import '../widgets/slide_to_pay.dart';
 import 'sale_sheets.dart';
 
 /// Сверху прокручивается чек, снизу всегда видны сумма и оплата.
 class SaleScreen extends StatefulWidget {
-  const SaleScreen({super.key, required this.store});
+  const SaleScreen({super.key, required this.store, required this.onScan});
 
   final Store store;
+  final VoidCallback onScan;
 
   @override
   State<SaleScreen> createState() => _SaleScreenState();
@@ -29,18 +32,35 @@ class _SaleScreenState extends State<SaleScreen> {
       customer = await pickCustomer(context, widget.store);
       if (customer == null) return;
     }
+    final int saleId;
     try {
-      await widget.store.checkout(debtorId: _onDebt ? customer!.id : null);
+      saleId = await widget.store.checkout(
+        debtorId: _onDebt ? customer!.id : null,
+      );
     } on StateError catch (e) {
       if (mounted) toast(context, e.message);
       return;
     }
     if (!mounted) return;
-    toast(context, _onDebt ? S.debtDone : S.saleDone);
+    toast(
+      context,
+      _onDebt ? S.debtDone : S.saleDone,
+      actionLabel: S.undo,
+      onAction: () => _undo(saleId),
+    );
     setState(() {
       _customer = null;
       _onDebt = false;
     });
+  }
+
+  Future<void> _undo(int saleId) async {
+    try {
+      await widget.store.cancelSale(saleId);
+      if (mounted) toast(context, S.saleCancelled);
+    } on StateError catch (e) {
+      if (mounted) toast(context, e.message);
+    }
   }
 
   Future<void> _chooseCustomer() async {
@@ -51,7 +71,9 @@ class _SaleScreenState extends State<SaleScreen> {
   @override
   Widget build(BuildContext context) {
     final lines = widget.store.cart;
-    if (lines.isEmpty) return const _EmptyCart();
+    if (lines.isEmpty) {
+      return _EmptyCart(store: widget.store, onScan: widget.onScan);
+    }
     return SafeArea(
       child: Column(
         children: [
@@ -146,20 +168,13 @@ class _SaleScreenState extends State<SaleScreen> {
               ],
             ),
           ),
-          IconButton(
-            tooltip: S.removeOne,
-            onPressed: () => widget.store.changeQty(line.product, -1),
-            icon: const Icon(Icons.remove_circle_outline),
-          ),
-          Text('${line.qty}', style: itemStyle),
-          IconButton(
-            tooltip: S.addOne,
-            onPressed: () {
-              if (!widget.store.changeQty(line.product, 1)) {
+          QtyStepper(
+            qty: line.qty,
+            onChange: (delta) {
+              if (!widget.store.changeQty(line.product, delta)) {
                 toast(context, S.noStock);
               }
             },
-            icon: const Icon(Icons.add_circle_outline),
           ),
         ],
       ),
@@ -167,21 +182,62 @@ class _SaleScreenState extends State<SaleScreen> {
   }
 }
 
+/// Пустая корзина: отсканировать или взять ходовой товар в одно касание.
 class _EmptyCart extends StatelessWidget {
-  const _EmptyCart();
+  const _EmptyCart({required this.store, required this.onScan});
+
+  final Store store;
+  final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
-    return const ScreenBody(
+    return ScreenBody(
       title: S.sale,
       children: [
-        SizedBox(height: 100),
-        Icon(Icons.shopping_bag_outlined, size: 48, color: C.muted),
-        SizedBox(height: 12),
-        Text(S.emptyCart, textAlign: TextAlign.center, style: itemStyle),
-        SizedBox(height: 4),
-        Text(S.emptyCartHint, textAlign: TextAlign.center, style: hintStyle),
+        const Text(S.emptyCart, style: itemStyle),
+        const SizedBox(height: 4),
+        const Text(S.emptyCartHint, style: hintStyle),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: onScan,
+          icon: const BarcodeIcon(size: 22),
+          label: const Text(S.scanButton),
+        ),
+        if (store.popular.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
+            child: Text(S.popular, style: itemStyle),
+          ),
+          for (final product in store.popular)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _popular(product),
+            ),
+        ],
       ],
+    );
+  }
+
+  Widget _popular(Product p) {
+    return AppCard(
+      onTap: () => store.changeQty(p, 1),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.name, style: itemStyle),
+                const SizedBox(height: 4),
+                Text(money(p.price), style: hintStyle),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Icon(Icons.add_circle, color: C.blue, size: 28),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/contact.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../format.dart';
@@ -91,6 +94,7 @@ class DebtsScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: hintStyle,
               ),
+              if (phoneDigits(d.phone).isNotEmpty) _contacts(context, d),
               const SizedBox(height: 8),
               AmountPad(
                 tenge: amount,
@@ -120,6 +124,45 @@ class DebtsScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _contacts(BuildContext context, Debtor d) {
+    Future<void> open(Uri link) async {
+      var opened = false;
+      try {
+        opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+      } on PlatformException {
+        opened = false;
+      }
+      if (!opened && context.mounted) {
+        Navigator.pop(context); // иначе сообщение спрячется за шторкой
+        toast(context, S.cannotOpen);
+      }
+    }
+
+    final text = S.reminder(money(d.balance));
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => open(callLink(d.phone)),
+              icon: const Icon(Icons.call_outlined, size: 18),
+              label: const Text(S.call),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => open(whatsappLink(d.phone, text)),
+              icon: const Icon(Icons.chat_outlined, size: 18),
+              label: const Text(S.whatsapp),
+            ),
+          ),
+        ],
       ),
     );
   }

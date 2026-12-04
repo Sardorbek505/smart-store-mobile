@@ -6,6 +6,7 @@ import '../format.dart';
 import '../strings.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/qty_stepper.dart';
 import 'product_form.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -19,18 +20,20 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> {
   String _query = '';
+  StockFilter _filter = StockFilter.all;
 
   List<Product> get _found {
     final q = _query.trim().toLowerCase();
     return [
       for (final p in widget.store.products)
-        if (p.name.toLowerCase().contains(q) || p.barcode.contains(q)) p,
+        if (_filter.matches(p.stock) &&
+            (p.name.toLowerCase().contains(q) || p.barcode.contains(q)))
+          p,
     ];
   }
 
-  void _add(Product product) {
-    final added = widget.store.changeQty(product, 1);
-    toast(context, added ? '${S.added}: ${product.name}' : S.noStock);
+  void _change(Product product, int delta) {
+    if (!widget.store.changeQty(product, delta)) toast(context, S.noStock);
   }
 
   @override
@@ -51,7 +54,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
             prefixIcon: Icon(Icons.search),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        _filters(),
+        const SizedBox(height: 8),
         if (found.isEmpty)
           const Padding(
             padding: EdgeInsets.all(32),
@@ -61,6 +66,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _tile(product),
+          ),
+      ],
+    );
+  }
+
+  Widget _filters() {
+    const labels = {
+      StockFilter.all: S.filterAll,
+      StockFilter.low: S.filterLow,
+      StockFilter.out: S.filterOut,
+    };
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final MapEntry(key: filter, value: label) in labels.entries)
+          ChoiceChip(
+            label: Text(label),
+            selected: _filter == filter,
+            showCheckmark: false,
+            shape: const StadiumBorder(),
+            side: BorderSide.none,
+            backgroundColor: C.card,
+            selectedColor: C.blue,
+            labelStyle: TextStyle(
+              fontFamily: fontName,
+              fontWeight: FontWeight.w600,
+              color: _filter == filter ? Colors.white : C.ink,
+            ),
+            onSelected: (_) => setState(() => _filter = filter),
           ),
       ],
     );
@@ -88,10 +122,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          IconButton.filledTonal(
-            tooltip: S.toCart,
-            onPressed: p.stock == 0 ? null : () => _add(p),
-            icon: const Icon(Icons.add_shopping_cart),
+          CartControl(
+            qty: widget.store.qtyInCart(p.id),
+            enabled: p.stock > 0,
+            onChange: (delta) => _change(p, delta),
           ),
         ],
       ),

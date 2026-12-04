@@ -73,6 +73,36 @@ DateTime? oldestUnpaid(List<DebtSale> salesOldestFirst, int paid) {
   return null;
 }
 
+/// Чек за сегодня: из этого списка можно отменить ошибочную продажу.
+class Receipt {
+  const Receipt({
+    required this.id,
+    required this.at,
+    required this.total,
+    required this.items,
+    this.customer,
+  });
+
+  final int id;
+  final DateTime at;
+  final int total;
+  final String items; // «Бур × 6, Болгарка × 1»
+  final String? customer; // имя, если продано в долг
+}
+
+/// Фильтр склада на экране «Товары».
+enum StockFilter {
+  all,
+  low,
+  out;
+
+  bool matches(int stock) => switch (this) {
+    all => true,
+    low => stock > 0 && stock <= lowStockLimit,
+    out => stock == 0,
+  };
+}
+
 class TopProduct {
   const TopProduct(this.name, this.qty, this.total);
 

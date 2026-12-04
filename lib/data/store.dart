@@ -17,6 +17,8 @@ class Store extends ChangeNotifier {
   List<Product> products = [];
   List<Debtor> debtors = [];
   DayReport report = const DayReport();
+  List<Product> popular = []; // что берут чаще всего
+  List<Receipt> receipts = []; // сегодняшние чеки, новые сверху
   final Map<int, int> _cart = {}; // id товара -> количество
 
   static Future<Store> open() async {
@@ -43,6 +45,8 @@ class Store extends ChangeNotifier {
     )).map(Product.fromRow).toList();
     debtors = await _loadDebtors();
     report = await _loadReport();
+    popular = await _loadPopular();
+    receipts = await _loadReceipts();
     notifyListeners();
   }
 
@@ -139,12 +143,12 @@ class Store extends ChangeNotifier {
   }
 
   /// Продажа — одна транзакция: или сохранится всё, или ничего.
-  /// [debtorId] == null значит оплата наличными.
-  Future<void> checkout({int? debtorId}) async {
+  /// [debtorId] == null значит оплата наличными. Возвращает номер чека.
+  Future<int> checkout({int? debtorId}) async {
     final lines = cart;
     if (lines.isEmpty) throw StateError(S.emptyCart);
     final total = cartTotal;
-    await db.transaction((txn) async {
+    final id = await db.transaction((txn) async {
       final saleId = await txn.insert('sales', {
         'created_at': now.millisecondsSinceEpoch,
         'total': total,
@@ -166,8 +170,54 @@ class Store extends ChangeNotifier {
           'price': line.product.price,
         });
       }
+      return saleId;
     });
     _cart.clear();
+    await reload();
+    return id;
+  }
+
+  /// Отмена ошибочной продажи: товар возвращается на склад, чек удаляется.
+  /// Всё в одной транзакции.
+  Future<void> cancelSale(int saleId) async {
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'sales',
+        where: 'id = ?',
+        whereArgs: [saleId],
+      );
+      if (rows.isEmpty) throw StateError(S.saleGone);
+      final sale = rows.first;
+      if (sale['is_debt'] == 1) {
+        // Иначе клиент окажется «в минусе»: заплатил за отменённую покупку.
+        final customer = sale['customer_id'];
+        final owed = Sqflite.firstIntValue(
+          await txn.rawQuery(
+            '''
+            SELECT
+              (SELECT IFNULL(SUM(total), 0) FROM sales
+                WHERE customer_id = ? AND is_debt = 1) -
+              (SELECT IFNULL(SUM(amount), 0) FROM debt_payments
+                WHERE customer_id = ?)''',
+            [customer, customer],
+          ),
+        )!;
+        if ((sale['total'] as int) > owed) throw StateError(S.saleHasPayments);
+      }
+      final items = await txn.query(
+        'sale_items',
+        where: 'sale_id = ?',
+        whereArgs: [saleId],
+      );
+      for (final item in items) {
+        await txn.rawUpdate(
+          'UPDATE products SET stock = stock + ? WHERE id = ?',
+          [item['qty'], item['product_id']],
+        );
+      }
+      await txn.delete('sale_items', where: 'sale_id = ?', whereArgs: [saleId]);
+      await txn.delete('sales', where: 'id = ?', whereArgs: [saleId]);
+    });
     await reload();
   }
 
@@ -221,8 +271,47 @@ class Store extends ChangeNotifier {
     return result;
   }
 
+  /// Начало сегодняшнего дня.
+  int get _today =>
+      DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+
+  /// Четыре самых ходовых товара из тех, что есть на складе.
+  Future<List<Product>> _loadPopular() async {
+    final rows = await db.rawQuery('''
+      SELECT p.* FROM products p
+      JOIN sale_items i ON i.product_id = p.id
+      WHERE p.stock > 0
+      GROUP BY p.id ORDER BY SUM(i.qty) DESC, p.name LIMIT 4''');
+    return rows.map(Product.fromRow).toList();
+  }
+
+  Future<List<Receipt>> _loadReceipts() async {
+    final rows = await db.rawQuery(
+      '''
+      SELECT s.id, s.created_at, s.total, c.name AS customer,
+        GROUP_CONCAT(p.name || ' × ' || i.qty, ', ') AS items
+      FROM sales s
+      JOIN sale_items i ON i.sale_id = s.id
+      JOIN products p ON p.id = i.product_id
+      LEFT JOIN customers c ON c.id = s.customer_id
+      WHERE s.created_at >= ?
+      GROUP BY s.id ORDER BY s.created_at DESC, s.id DESC''',
+      [_today],
+    );
+    return [
+      for (final row in rows)
+        Receipt(
+          id: row['id'] as int,
+          at: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+          total: row['total'] as int,
+          items: row['items'] as String,
+          customer: row['customer'] as String?,
+        ),
+    ];
+  }
+
   Future<DayReport> _loadReport() async {
-    final today = DateTime(now.year, now.month, now.day).millisecondsSinceEpoch;
+    final today = _today;
     const salesSum =
         'SELECT SUM(total) FROM sales WHERE created_at >= ? AND is_debt = ?';
     final top = await db.rawQuery(

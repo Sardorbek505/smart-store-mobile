@@ -62,6 +62,33 @@ void main() {
       expect(find.text(S.editProduct), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));
 
+      // Счётчик на карточке и фильтр склада.
+      await tap(tester, find.byTooltip(S.toCart));
+      expect(find.byTooltip(S.removeOne), findsOneWidget);
+      await tap(tester, find.byTooltip(S.addOne));
+      expect(store.cartCount, 2);
+      await tap(tester, find.byTooltip(S.removeOne));
+      await tap(tester, find.byTooltip(S.removeOne));
+      // Список прокрутился к кнопке — возвращаемся к фильтрам.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 900));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text(S.filterOut));
+      expect(find.text('Рулетка 5 м'), findsOneWidget);
+      await tap(tester, find.text(S.filterLow));
+      expect(find.text('Рулетка 5 м'), findsNothing);
+      await tap(tester, find.text(S.filterAll));
+
+      // Пустая продажа: ходовые товары.
+      await tester.tap(tab(Icons.shopping_bag_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text(S.popular), findsOneWidget);
+      await tap(tester, find.text(store.popular.first.name).hitTestable());
+      expect(find.text(S.slideToPay), findsOneWidget);
+      store.changeQty(store.popular.first, -1);
+      await tester.pumpAndSettle();
+      await tester.tap(tab(Icons.inventory_2_outlined));
+      await tester.pumpAndSettle();
+
       // Продажа с тремя позициями и крупными суммами.
       for (final product in store.products.take(3)) {
         store.changeQty(product, 1);
@@ -71,6 +98,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(S.slideToPay), findsOneWidget);
       await tap(tester, find.text(S.countChange));
+      await tap(tester, find.text(S.exactCash));
+      expect(find.textContaining('${S.change}: 0'), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));
       await tap(tester, find.text(S.onDebt));
       await tap(tester, find.text(S.chooseCustomer));
@@ -80,6 +109,7 @@ void main() {
       await tester.tap(tab(Icons.people_outline));
       await tester.pumpAndSettle();
       await tap(tester, find.text(store.debtors.first.name));
+      expect(find.text(S.whatsapp), findsOneWidget);
       await tap(tester, find.text(S.allSum));
       expect(find.text(S.takePayment), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));
@@ -87,6 +117,12 @@ void main() {
       // Отчёт до самого низа.
       await tester.tap(tab(Icons.bar_chart));
       await tester.pumpAndSettle();
+      await tap(tester, find.text(S.receiptsToday));
+      expect(find.text(S.undo), findsWidgets);
+      await tap(tester, find.text(S.undo));
+      expect(find.text(S.cancelSaleTitle), findsOneWidget);
+      await tap(tester, find.text(S.keep));
+      await tap(tester, find.byTooltip(S.cancel));
       await tester.drag(find.text(S.topToday), const Offset(0, -900));
       await tester.pumpAndSettle();
 

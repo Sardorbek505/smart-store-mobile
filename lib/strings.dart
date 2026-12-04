@@ -22,7 +22,6 @@ class S {
   static const badPrice = 'Укажите цену больше нуля';
   static const barcodeTaken = 'Такой штрихкод уже есть';
   static const toCart = 'В корзину';
-  static const added = 'Добавлено';
   static const noStock = 'Больше нет на складе';
   static const outOfStock = 'Нет в наличии';
   static String inStock(int qty) => 'На складе: $qty шт';
@@ -63,7 +62,6 @@ class S {
 
   static const revenue = 'Выручка сегодня';
   static String ofPlan(int percent, String plan) => '$percent% от плана $plan';
-  static const receipts = 'Чеков';
   static const debtPaid = 'Вернули долгов';
   static const topToday = 'Лучше всего продаётся';
   static const noSales = 'Сегодня продаж ещё нет';
@@ -73,6 +71,32 @@ class S {
       'Все товары, продажи и долги заменятся на учебный набор.';
   static const reset = 'Вернуть';
   static const resetDone = 'Демо-данные восстановлены';
+
+  static const popular = 'Ходовые товары';
+  static const scanButton = 'Сканировать';
+  static const exactCash = 'Без сдачи';
+  static const receiptsToday = 'Чеки за сегодня';
+  static const cancelSale = 'Отменить продажу';
+  static const cancelSaleTitle = 'Отменить продажу?';
+  static String cancelSaleText(String sum) =>
+      'Чек на $sum удалится, товар вернётся на склад.';
+  static const keep = 'Оставить';
+  static const saleCancelled = 'Продажа отменена, товар вернулся на склад';
+  static const saleGone = 'Этот чек уже отменён';
+  static const saleHasPayments =
+      'Нельзя отменить: по этому долгу уже есть оплата';
+  static String boughtOnDebt(String name) => 'В долг: $name';
+  static const paidCash = 'Наличные';
+
+  static const filterAll = 'Все';
+  static const filterLow = 'Заканчивается';
+  static const filterOut = 'Нет в наличии';
+
+  static const call = 'Позвонить';
+  static const whatsapp = 'WhatsApp';
+  static const cannotOpen = 'Не получилось открыть приложение';
+  static String reminder(String sum) =>
+      'Здравствуйте! Напоминаем: ваш долг в нашем магазине — $sum. Спасибо!';
 
   static const manualCode = 'Или введите штрихкод';
   static const find = 'Найти';

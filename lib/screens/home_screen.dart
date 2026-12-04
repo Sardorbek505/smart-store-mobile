@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
             index: _tab,
             children: [
               ProductsScreen(store: store),
-              SaleScreen(store: store),
+              SaleScreen(store: store, onScan: _scan),
               DebtsScreen(store: store),
               ReportScreen(store: store),
             ],
