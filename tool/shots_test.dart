@@ -92,6 +92,12 @@ void main() {
     await tester.pumpAndSettle();
     await tab(AppIcons.sale);
     await shot('04-cart');
+    await tap(find.text(S.discount));
+    await tap(find.text('5'));
+    await tap(find.text('00'));
+    await shot('04b-discount');
+    await tap(find.text(S.applyDiscount));
+    await shot('04c-discounted');
     await tap(find.text(S.countChange));
     await tap(find.text(S.exactCash));
     await shot('05-change');
