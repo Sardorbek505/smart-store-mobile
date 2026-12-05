@@ -136,16 +136,19 @@ void main() {
       for (var i = 0; i < 7; i++) {
         await tap(tester, find.byIcon(AppIcons.backspace));
       }
-      for (final key in ['5', '00']) {
+      for (final key in ['2', '0', '0', '0', '0']) {
         await tap(tester, find.text(key).last);
       }
       await tap(tester, find.text(S.applyDiscount));
-      expect(store.cartDiscount, 50000);
-      expect(find.text(S.minus(money(50000))), findsOneWidget);
+      expect(store.cartDiscount, 2000000);
+      expect(
+        find.text('${S.discount} ${S.minus(money(2000000))}'),
+        findsOneWidget,
+      );
       // Сдача считается от суммы со скидкой.
       await tap(tester, find.text(S.countChange));
       expect(
-        find.text('${S.total}: ${money(store.cartSubtotal - 50000)}'),
+        find.text('${S.total}: ${money(store.cartSubtotal - 2000000)}'),
         findsOneWidget,
       );
       await tap(tester, find.text(S.exactCash));

@@ -169,7 +169,7 @@ class _SaleScreenState extends State<SaleScreen> {
                   child: Text(
                     widget.store.cartDiscount == 0
                         ? S.discount
-                        : S.minus(money(widget.store.cartDiscount)),
+                        : '${S.discount} ${S.minus(money(widget.store.cartDiscount))}',
                   ),
                 ),
                 const SizedBox(width: 8),
