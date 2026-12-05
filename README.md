@@ -1,5 +1,7 @@
 # Smart Store (мобильный)
 
+[![build](https://github.com/Sardorbek505/smart-store-mobile/actions/workflows/ios.yml/badge.svg)](https://github.com/Sardorbek505/smart-store-mobile/actions/workflows/ios.yml)
+
 Учёт для небольшого магазина инструментов: товары, продажа, сканер штрихкодов,
 долги клиентов и отчёт. Flutter, один код для Android и iOS. Работает без
 интернета, данные лежат в SQLite на телефоне.
@@ -14,7 +16,14 @@ flutter test                      # тесты
 flutter build apk --release --split-per-abi
 ```
 
-Собрано на Flutter 3.50.1 (Dart 3.14). iOS собирается только на Mac.
+Собрано на Flutter 3.50.1 (Dart 3.14).
+
+## iOS
+
+Локально iOS собирается только на Mac, поэтому сборку делает GitHub Actions
+(`.github/workflows/ios.yml`): на каждый push идут анализ и тесты, а на
+облачном Mac собирается `.ipa` без подписи (лежит в артефактах запуска).
+Без подписи он на iPhone не устанавливается: нужна подпись Apple.
 
 ## Где что
 
