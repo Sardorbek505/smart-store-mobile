@@ -82,6 +82,7 @@ class Receipt {
     required this.items,
     this.customer,
     this.transfer = false,
+    this.discount = 0,
   });
 
   final int id;
@@ -90,6 +91,7 @@ class Receipt {
   final String items; // по покупке на строку: «Бур × 6\nБолгарка × 1»
   final String? customer; // имя, если продано в долг
   final bool transfer; // оплачено переводом Kaspi
+  final int discount; // скидка на чек, тиыны; total уже с ней
 }
 
 /// Строка истории должника: покупка в долг или оплата.

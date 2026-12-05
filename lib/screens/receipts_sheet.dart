@@ -30,12 +30,17 @@ class _ReceiptsState extends State<_Receipts> {
   String? _message; // ответ на отмену: всплывашку шторка бы закрыла
 
   String _how(Receipt r) {
+    final how = _method(r);
+    return r.discount == 0 ? how : S.withDiscount(how, money(r.discount));
+  }
+
+  String _method(Receipt r) {
     if (r.customer != null) return S.boughtOnDebt(r.customer!);
     return r.transfer ? S.paidTransfer : S.paidCash;
   }
 
   Future<void> _send(Receipt r) async {
-    final text = receiptText(r, _how(r));
+    final text = receiptText(r, _method(r));
     var opened = false;
     try {
       opened = await launchUrl(

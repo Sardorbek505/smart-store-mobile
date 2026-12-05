@@ -48,6 +48,52 @@ Future<void> showChangeSheet(BuildContext context, int total) {
   );
 }
 
+/// Скидка на весь чек в тенге.
+Future<void> showDiscountSheet(BuildContext context, Store store) {
+  var tenge = store.cartDiscount ~/ 100;
+  return showAppSheet<void>(
+    context,
+    S.discount,
+    StatefulBuilder(
+      builder: (context, setState) {
+        final subtotal = store.cartSubtotal;
+        final tooMuch = tenge > 0 && tenge * 100 >= subtotal;
+        void apply(int amount) {
+          if (store.setDiscount(amount)) Navigator.pop(context);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AmountPad(
+              tenge: tenge,
+              tooMuch: tooMuch,
+              onChanged: (value) => setState(() => tenge = value),
+              below: Text(
+                tooMuch
+                    ? S.tooBigDiscount
+                    : S.toPay(money(subtotal - tenge * 100)),
+                textAlign: TextAlign.center,
+                style: tooMuch ? hintStyle.copyWith(color: C.red) : hintStyle,
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: tooMuch ? null : () => apply(tenge * 100),
+              child: const Text(S.applyDiscount),
+            ),
+            if (store.cartDiscount > 0)
+              TextButton(
+                onPressed: () => apply(0),
+                child: const Text(S.removeDiscount),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 /// Сумма одним касанием: без сдачи или круглой купюрой.
 class _QuickCash extends StatelessWidget {
   const _QuickCash({required this.total, required this.onPick});

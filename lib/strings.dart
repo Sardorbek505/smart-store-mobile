@@ -1,6 +1,6 @@
 /// Все надписи в одном месте: так проще добавить казахский язык.
 /// Совпадает с версией в pubspec.yaml: это проверяет тест.
-const appVersion = '1.8.0';
+const appVersion = '1.9.0';
 
 class S {
   static const products = 'Товары';
@@ -51,6 +51,13 @@ class S {
   static const needName = 'Напишите имя клиента';
   static const phone = 'Телефон';
   static const receivedMoney = 'Получено от покупателя';
+  static const discount = 'Скидка';
+  static const applyDiscount = 'Применить';
+  static const removeDiscount = 'Убрать скидку';
+  static const tooBigDiscount = 'Скидка должна быть меньше суммы чека';
+  static String minus(String sum) => '−$sum';
+  static String toPay(String sum) => 'К оплате: $sum';
+  static String withDiscount(String how, String sum) => '$how · скидка $sum';
   static const countChange = 'Посчитать сдачу';
   static const change = 'Сдача';
   static const notEnough = 'Не хватает';

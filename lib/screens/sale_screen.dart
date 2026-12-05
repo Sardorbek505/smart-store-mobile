@@ -42,6 +42,7 @@ class _SaleScreenState extends State<SaleScreen> {
     }
     final lines = widget.store.cart;
     final total = widget.store.cartTotal;
+    final discount = widget.store.cartDiscount;
     final int saleId;
     try {
       saleId = await widget.store.checkout(
@@ -60,6 +61,7 @@ class _SaleScreenState extends State<SaleScreen> {
       title: title,
       lines: lines,
       total: total,
+      discount: discount,
       onClosed: () {
         if (!mounted) return;
         toast(
@@ -161,7 +163,16 @@ class _SaleScreenState extends State<SaleScreen> {
             Row(
               children: [
                 const Text(S.total, style: hintStyle),
-                const SizedBox(width: 12),
+                const SizedBox(width: 4),
+                TextButton(
+                  onPressed: () => showDiscountSheet(context, widget.store),
+                  child: Text(
+                    widget.store.cartDiscount == 0
+                        ? S.discount
+                        : S.minus(money(widget.store.cartDiscount)),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,

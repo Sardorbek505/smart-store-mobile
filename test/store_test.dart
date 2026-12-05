@@ -58,7 +58,9 @@ void main() {
     addTearDown(db.close);
     for (final sql in schema) {
       await db.execute(
-        sql.replaceAll('is_transfer INTEGER NOT NULL DEFAULT 0,', ''),
+        sql
+            .replaceAll('is_transfer INTEGER NOT NULL DEFAULT 0,', '')
+            .replaceAll('discount INTEGER NOT NULL DEFAULT 0,', ''),
       );
     }
     await db.insert('products', {
@@ -110,6 +112,95 @@ void main() {
       expect(lines, contains('${grinder.name} × 1'));
     },
   );
+
+  test('со скидкой в чек и отчёт идёт то, что заплатили', () async {
+    final store = await demoStore();
+    final revenue = store.report.revenue;
+    final product = store.products.firstWhere((p) => p.stock > 1);
+    store.changeQty(product, 2);
+    expect(store.setDiscount(50000), isTrue);
+    final paid = product.price * 2 - 50000;
+    expect(store.cartTotal, paid);
+
+    final id = await store.checkout();
+
+    final receipt = store.receipts.firstWhere((r) => r.id == id);
+    expect(receipt.total, paid);
+    expect(receipt.discount, 50000);
+    expect(store.report.revenue, revenue + paid);
+    expect(store.report.average, store.report.revenue ~/ store.report.receipts);
+    expect(store.cartDiscount, 0);
+    final text = receiptText(receipt, 'Наличные');
+    expect(text, contains('Скидка: ${money(50000)}\nИтого: ${money(paid)}'));
+  });
+
+  test('скидка не бывает больше чека и не переходит в следующий', () async {
+    final store = await demoStore();
+    final product = store.products.firstWhere((p) => p.stock > 1);
+    store.changeQty(product, 2);
+    expect(store.setDiscount(product.price * 2), isFalse);
+    expect(store.setDiscount(-1), isFalse);
+    expect(store.setDiscount(product.price), isTrue);
+
+    // Убрали одну штуку: чек сравнялся со скидкой, она снимается.
+    store.changeQty(product, -1);
+    expect(store.cartDiscount, 0);
+    expect(store.cartTotal, product.price);
+
+    expect(store.setDiscount(100), isTrue);
+    store.setQty(product, 0);
+    store.changeQty(product, 1);
+    expect(store.cartDiscount, 0);
+  });
+
+  test('в долг со скидкой должен столько, сколько в чеке', () async {
+    final store = await demoStore();
+    final debtor = store.debtors.first;
+    final product = store.products.firstWhere((p) => p.stock > 0);
+    store.changeQty(product, 1);
+    store.setDiscount(10000);
+    await store.checkout(debtorId: debtor.id);
+    final after = store.debtors.firstWhere((d) => d.id == debtor.id);
+    expect(after.balance, debtor.balance + product.price - 10000);
+  });
+
+  test('база версии 3 получает скидку, старые чеки без неё', () async {
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    addTearDown(db.close);
+    for (final sql in schema) {
+      await db.execute(
+        sql.replaceAll('discount INTEGER NOT NULL DEFAULT 0,', ''),
+      );
+    }
+    await db.insert('products', {
+      'name': 'Бур',
+      'barcode': '1',
+      'price': 95000,
+      'stock': 5,
+    });
+    await db.insert('sales', {
+      'created_at': now.millisecondsSinceEpoch,
+      'total': 95000,
+      'is_debt': 0,
+      'is_transfer': 1,
+    });
+    await db.insert('sale_items', {
+      'sale_id': 1,
+      'product_id': 1,
+      'qty': 1,
+      'price': 95000,
+    });
+
+    await upgradeSchema(db, 3);
+    final store = Store(db, clock: () => now);
+    await store.reload();
+
+    expect(store.receipts.single.discount, 0);
+    expect(store.report.transfer, 95000);
+  });
 
   test('версия в приложении та же, что в pubspec', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();

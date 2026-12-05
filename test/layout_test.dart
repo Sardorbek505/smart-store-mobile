@@ -127,7 +127,27 @@ void main() {
       await tester.tap(tab(AppIcons.sale));
       await tester.pumpAndSettle();
       expect(find.text(S.slideToPay), findsOneWidget);
+      // Скидка: сначала слишком большая, потом обычная.
+      await tap(tester, find.text(S.discount));
+      for (final key in ['9', '9', '9', '9', '9', '00']) {
+        await tap(tester, find.text(key).last);
+      }
+      expect(find.text(S.tooBigDiscount), findsOneWidget);
+      for (var i = 0; i < 7; i++) {
+        await tap(tester, find.byIcon(AppIcons.backspace));
+      }
+      for (final key in ['5', '00']) {
+        await tap(tester, find.text(key).last);
+      }
+      await tap(tester, find.text(S.applyDiscount));
+      expect(store.cartDiscount, 50000);
+      expect(find.text(S.minus(money(50000))), findsOneWidget);
+      // Сдача считается от суммы со скидкой.
       await tap(tester, find.text(S.countChange));
+      expect(
+        find.text('${S.total}: ${money(store.cartSubtotal - 50000)}'),
+        findsOneWidget,
+      );
       await tap(tester, find.text(S.exactCash));
       expect(find.textContaining('${S.change}: 0'), findsOneWidget);
       await tap(tester, find.byTooltip(S.cancel));

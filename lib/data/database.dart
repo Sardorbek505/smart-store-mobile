@@ -18,6 +18,7 @@ const schema = [
     total INTEGER NOT NULL,
     is_debt INTEGER NOT NULL,
     is_transfer INTEGER NOT NULL DEFAULT 0,
+    discount INTEGER NOT NULL DEFAULT 0,
     customer_id INTEGER REFERENCES customers(id))''',
   '''CREATE TABLE sale_items(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,7 +42,8 @@ Future<void> createSchema(Database db) async {
 /// Версия 2: товар не стирается, а помечается удалённым,
 /// чтобы старые чеки не потеряли названия.
 /// Версия 3: у чека есть пометка «перевод Kaspi». Старые чеки — наличные.
-const schemaVersion = 3;
+/// Версия 4: скидка на чек. total — сколько заплатили, уже со скидкой.
+const schemaVersion = 4;
 
 Future<void> upgradeSchema(Database db, int from) async {
   if (from < 2) {
@@ -52,6 +54,11 @@ Future<void> upgradeSchema(Database db, int from) async {
   if (from < 3) {
     await db.execute(
       'ALTER TABLE sales ADD COLUMN is_transfer INTEGER NOT NULL DEFAULT 0',
+    );
+  }
+  if (from < 4) {
+    await db.execute(
+      'ALTER TABLE sales ADD COLUMN discount INTEGER NOT NULL DEFAULT 0',
     );
   }
 }

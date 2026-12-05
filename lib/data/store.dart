@@ -27,6 +27,7 @@ class Store extends ChangeNotifier {
   List<DayTotal> get week =>
       days.length > 7 ? days.sublist(days.length - 7) : days;
   final Map<int, int> _cart = {}; // id товара -> количество
+  int _discount = 0; // скидка на текущий чек, тиыны
 
   static Future<Store> open() async {
     final path = p.join(await getDatabasesPath(), 'smart_store.db');
@@ -57,6 +58,7 @@ class Store extends ChangeNotifier {
     popular = await _loadPopular();
     receipts = await _loadReceipts();
     days = await _loadDays();
+    _dropStaleDiscount();
     notifyListeners();
   }
 
@@ -74,7 +76,26 @@ class Store extends ChangeNotifier {
       if (_cart.containsKey(product.id)) CartLine(product, _cart[product.id]!),
   ];
 
-  int get cartTotal => cart.fold(0, (sum, line) => sum + line.total);
+  /// Сумма по ценам, без скидки.
+  int get cartSubtotal => cart.fold(0, (sum, line) => sum + line.total);
+
+  int get cartDiscount => _discount;
+
+  /// Сколько платит покупатель.
+  int get cartTotal => cartSubtotal - _discount;
+
+  /// Скидка меньше суммы чека: даром товар не отдаём. 0 убирает её.
+  bool setDiscount(int amount) {
+    if (amount < 0 || (amount > 0 && amount >= cartSubtotal)) return false;
+    _discount = amount;
+    notifyListeners();
+    return true;
+  }
+
+  /// Чек подешевел до скидки или опустел — старая скидка не годится.
+  void _dropStaleDiscount() {
+    if (_discount >= cartSubtotal) _discount = 0;
+  }
 
   int get cartCount => _cart.values.fold(0, (sum, qty) => sum + qty);
 
@@ -93,6 +114,7 @@ class Store extends ChangeNotifier {
     } else {
       _cart[product.id] = next;
     }
+    _dropStaleDiscount();
     notifyListeners();
     return true;
   }
@@ -201,6 +223,7 @@ class Store extends ChangeNotifier {
       await seedDemo(txn, now);
     });
     _cart.clear();
+    _discount = 0;
     await reload();
   }
 
@@ -220,12 +243,14 @@ class Store extends ChangeNotifier {
     final lines = cart;
     if (lines.isEmpty) throw StateError(S.emptyCart);
     final total = cartTotal;
+    final discount = cartDiscount;
     final id = await db.transaction((txn) async {
       final saleId = await txn.insert('sales', {
         'created_at': now.millisecondsSinceEpoch,
         'total': total,
         'is_debt': debtorId == null ? 0 : 1,
         'is_transfer': transfer && debtorId == null ? 1 : 0,
+        'discount': discount,
         'customer_id': debtorId,
       });
       for (final line in lines) {
@@ -246,6 +271,7 @@ class Store extends ChangeNotifier {
       return saleId;
     });
     _cart.clear();
+    _discount = 0;
     await reload();
     return id;
   }
@@ -361,7 +387,8 @@ class Store extends ChangeNotifier {
   Future<List<Receipt>> _loadReceipts() async {
     final rows = await db.rawQuery(
       '''
-      SELECT s.id, s.created_at, s.total, s.is_transfer, c.name AS customer,
+      SELECT s.id, s.created_at, s.total, s.is_transfer, s.discount,
+        c.name AS customer,
         GROUP_CONCAT(p.name || ' × ' || i.qty, char(10)) AS items
       FROM sales s
       JOIN sale_items i ON i.sale_id = s.id
@@ -380,6 +407,7 @@ class Store extends ChangeNotifier {
           items: row['items'] as String,
           customer: row['customer'] as String?,
           transfer: row['is_transfer'] == 1,
+          discount: row['discount'] as int,
         ),
     ];
   }

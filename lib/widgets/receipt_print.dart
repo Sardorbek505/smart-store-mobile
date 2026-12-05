@@ -16,6 +16,7 @@ void showPrintedReceipt(
   required String title,
   required List<CartLine> lines,
   required int total,
+  int discount = 0,
   required VoidCallback onClosed,
 }) {
   if (MediaQuery.disableAnimationsOf(context)) {
@@ -37,6 +38,7 @@ void showPrintedReceipt(
       title: title,
       lines: lines,
       total: total,
+      discount: discount,
       onDone: close,
     ),
   );
@@ -48,12 +50,14 @@ class _PrintedReceipt extends StatefulWidget {
     required this.title,
     required this.lines,
     required this.total,
+    required this.discount,
     required this.onDone,
   });
 
   final String title;
   final List<CartLine> lines;
   final int total;
+  final int discount;
   final VoidCallback onDone;
 
   @override
@@ -167,26 +171,31 @@ class _PrintedReceiptState extends State<_PrintedReceipt>
             const SizedBox(height: 8),
             for (final line in widget.lines.take(limit)) _line(line),
             if (more > 0) Text(S.andMore(more), style: hintStyle),
+            if (widget.discount > 0)
+              _row(S.discount, S.minus(money(widget.discount))),
           ],
         ),
       ),
     );
   }
 
-  Widget _line(CartLine line) => Padding(
+  Widget _line(CartLine line) =>
+      _row('${line.product.name} × ${line.qty}', money(line.total));
+
+  Widget _row(String name, String sum) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
       children: [
         Expanded(
           child: Text(
-            '${line.product.name} × ${line.qty}',
+            name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: hintStyle,
           ),
         ),
         const SizedBox(width: 8),
-        Text(money(line.total), style: hintStyle),
+        Text(sum, style: hintStyle),
       ],
     ),
   );
