@@ -1,14 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'data/db_platform.dart'
+    if (dart.library.js_interop) 'data/db_platform_web.dart';
 import 'data/store.dart';
 import 'screens/home_screen.dart';
 import 'strings.dart';
 import 'theme.dart';
 import 'widgets/intro.dart';
+import 'widgets/web_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  setUpDatabase();
   await _start();
 }
 
@@ -69,7 +74,7 @@ class SmartStoreApp extends StatelessWidget {
           systemNavigationBarColor: C.card,
           systemNavigationBarIconBrightness: Brightness.dark,
         ),
-        child: child!,
+        child: kIsWeb ? WebFrame(child: child!) : child!,
       ),
       home: Intro(child: HomeScreen(store: store)),
     );
