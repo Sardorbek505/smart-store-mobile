@@ -2,30 +2,30 @@
 
 [![build](https://github.com/Sardorbek505/smart-store-mobile/actions/workflows/ios.yml/badge.svg)](https://github.com/Sardorbek505/smart-store-mobile/actions/workflows/ios.yml)
 
-Учёт для небольшого магазина инструментов: товары, продажа, сканер штрихкодов,
-долги клиентов и отчёт. Flutter, один код для Android и iOS. Работает без
-интернета, данные лежат в SQLite на телефоне.
+Учёт для небольшого магазина инструментов на одном телефоне. Курсовая работа по
+дисциплине «Разработка мобильных приложений», Satbayev University.
 
-## Запуск
+**[Открыть веб-версию](https://sardorbek505.github.io/smart-store-mobile/)** —
+работает в браузере телефона, данные демонстрационные.
 
-В Git Bash из этой папки:
+![Товары, продажа, долги и отчёт](docs/screens.png)
 
-```bash
-. tool/env.sh && flutter run      # нужен телефон или эмулятор
-flutter test                      # тесты
-flutter build apk --release --split-per-abi
-```
+## Что умеет
 
-Собрано на Flutter 3.50.1 (Dart 3.14).
+- **Товары:** поиск, добавление, приход, остаток на складе.
+- **Продажа:** корзина, скидка, расчёт сдачи, наличные, Kaspi или долг, отмена.
+- **Сканер:** штрихкод камерой или вручную.
+- **Долги:** должники и просрочка, платежи, звонок и WhatsApp.
+- **Отчёт:** выручка за день, график за 7 и 30 дней, чеки.
 
-## iOS
+## Как устроено
 
-Локально iOS собирается только на Mac, поэтому сборку делает GitHub Actions
-(`.github/workflows/ios.yml`): на каждый push идут анализ и тесты, а на
-облачном Mac собирается `.ipa` без подписи (лежит в артефактах запуска).
-Без подписи он на iPhone не устанавливается: нужна подпись Apple.
+Flutter и Dart, один код для Android, iOS и веба. Данные лежат в SQLite на
+устройстве, сервера нет. Приложения для Android и iOS работают без интернета.
 
-## Где что
+Три слоя: экраны показывают данные, класс `Store` (`ChangeNotifier`) делает всю
+работу с ними, SQLite хранит. Продажа записывается одной транзакцией. Деньги
+хранятся целыми числами в тиынах.
 
 | Папка | Что внутри |
 | --- | --- |
@@ -35,14 +35,23 @@ flutter build apk --release --split-per-abi
 | `lib/theme.dart` | цвета, шкала шрифта, скругления |
 | `lib/strings.dart` | все надписи |
 | `test` | тесты расчётов, базы и экранов |
+| `tool` | снимки экранов без эмулятора и значки приложения |
 
-## Картинки без эмулятора
+## Запуск
+
+Собрано на Flutter 3.50.1 (Dart 3.14).
 
 ```bash
-FLUTTER_ROOT=D:/flutter flutter test tool/shots_test.dart --update-goldens
-FLUTTER_ROOT=D:/flutter flutter test tool/motion_test.dart --update-goldens
-python tool/gif.py out.gif
+flutter pub get
+flutter run                                        # телефон или эмулятор
+flutter test                                       # тесты
+flutter build apk --release --split-per-abi        # Android
+flutter build web --release --no-web-resources-cdn # веб
 ```
+
+iOS собирается только на Mac, поэтому это делает GitHub Actions
+(`.github/workflows/ios.yml`): на каждый push идут анализ и тесты, а на облачном
+Mac собирается `.ipa` без подписи. Для установки на iPhone нужна подпись Apple.
 
 ## Чего пока нет
 
